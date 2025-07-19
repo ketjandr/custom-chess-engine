@@ -6,6 +6,8 @@ Board::Board() { /* ... */ }
 Board::~Board() { /* ... */ }
 
 // === Core Logic ===
+void init() { /* ... */ };
+
 bool Board::isCheck(Colour c) const { /* ... */ }
 bool Board::isCheckmate(Colour c) const { /* ... */ }
 bool Board::isStalemate(Colour c) const { /* ... */ }

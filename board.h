@@ -23,6 +23,8 @@ public:
     ~Board();
 
     // === Core Logic ===
+    void init();
+
     bool isCheck(Colour c) const;
     bool isCheckmate(Colour c) const;
     bool isStalemate(Colour c) const;
