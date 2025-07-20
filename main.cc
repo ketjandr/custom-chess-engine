@@ -12,6 +12,7 @@ int main() {
     string cmd;
     Board board;
     Colour whoseMove = Colour::White;  // White starts in chess
+    bool hasGameStarted = false;
 
     shared_ptr<Player> whitePlayer;
     shared_ptr<Player> blackPlayer;
@@ -22,11 +23,16 @@ int main() {
         if (cin.fail()) break;
 
         if (cmd == "game") {
+            if (hasGameStarted) {
+                cerr << "Game already in progress. Please resign before starting a new game." << endl;
+                continue;
+            }
+            hasGameStarted = true;
+
             string p1Type, p2Type;
             cin >> p1Type >> p2Type;
 
             // Initialize board to default layout
-            
             whoseMove = Colour::White;
 
             // Create players
@@ -59,30 +65,22 @@ int main() {
             cout << board;
         }
 
-        else if (cmd == "move") {
-            // string from, to, promo;
-            // cin >> from >> to;
-            // bool promotion = false;
-
-            // if (cin.peek() != '\n' && cin >> promo) {
-            //     promotion = true;
-            // }
-
+        else if (cmd == "move" && hasGameStarted) {
             // Get current player
             shared_ptr<Player> currentPlayer = whoseMove == Colour::White ? whitePlayer : blackPlayer;
             Move m = currentPlayer->getMove(board);
+            board.applyMove(m); // TODO: how to check if its legal?
            
             // Switch turn
             whoseMove = whoseMove == Colour::White ? Colour::Black : Colour::White;
         }
 
-        else if (cmd == "resign") {
+        else if (cmd == "resign" && hasGameStarted) {
             cout << (whoseMove == Colour::White ? "Black" : "White") << " wins!" << endl;
-            // Reset or break loop
+            hasGameStarted = false;
         }
 
-        else if (cmd == "setup") {
-
+        else if (cmd == "setup" && !hasGameStarted) {
                 string subCmd;
                 board.clearBoard(); // start with empty board
 

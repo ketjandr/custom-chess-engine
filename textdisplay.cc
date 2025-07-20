@@ -1,10 +1,18 @@
 #include "textdisplay.h"
 #include "cell.h"
 #include "subject.h"
+#include "chessutils.h"
 #include <iostream>
 
 TextDisplay::TextDisplay() {
-    // Initialize empty board display
+    theDisplay.resize(8, std::vector<char>(8, ' '));
+
+    for (int row = 0; row < 8; ++row) {
+        for (int col = 0; col < 8; ++col) {
+            // White square if (row + col) % 2 == 0, else black square
+            theDisplay[row][col] = ((row + col) % 2 == 0) ? '_' : ' ';
+        }
+    }
 }
 
 TextDisplay::~TextDisplay() {
@@ -12,10 +20,25 @@ TextDisplay::~TextDisplay() {
 }
 
 void TextDisplay::notify(Subject &whoNotified) {
-    // Will update theDisplay[row][col] based on Cell's state
-}
+    Cell &cell = dynamic_cast<Cell &>(whoNotified);
 
-std::ostream &operator<<(std::ostream &out, const TextDisplay &td) {
-    // Will print the 8x8 board to terminal
-    return out;
+    Position pos = cell.getPosition();
+    int r = 8 - pos.row;
+    int c = pos.col - 'a';
+
+    Piece *piece = cell.getPiece();
+
+    if (!piece) {
+        // Empty square, render with background pattern
+        theDisplay[r][c] = ((r + c) % 2 == 0) ? '_' : ' ';
+    } else {
+        PieceType type = piece->getType();
+        Colour colour = piece->getColour();
+
+        char ch = pieceTypeToChar(type);
+
+        // Capital for white pieces
+        if (colour == Colour::White) ch = std::toupper(ch);
+        theDisplay[r][c] = ch;
+    }
 }

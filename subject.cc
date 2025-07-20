@@ -1,7 +1,7 @@
 #include "subject.h"
 
 void Subject::attach(Observer *o) {
-    // TODO: Add to observers
+    observers.emplace_back(o);
 }
 
 void Subject::detach(Observer *o) {
@@ -9,5 +9,5 @@ void Subject::detach(Observer *o) {
 }
 
 void Subject::notifyObservers() {
-    // TODO: Call notify() on all observers
+    for (auto &ob : observers) ob->notify(*this);
 }

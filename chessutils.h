@@ -66,7 +66,17 @@ inline PieceType charToPieceType(char pieceChar) {
     else if (pieceChar == 'b') return PieceType::Bishop;
     else if (pieceChar == 'n') return PieceType::Knight;
     else if (pieceChar == 'p') return PieceType::Pawn;
-    else return PieceType::Nothing;
+    return PieceType::Nothing;
+}
+
+char pieceTypeToChar(PieceType type) {
+    if (type == PieceType::King) return 'k';
+    else if (type == PieceType::Queen) return 'q';
+    else if (type == PieceType::Rook) return 'r';
+    else if (type == PieceType::Bishop) return 'b';
+    else if (type == PieceType::Knight) return 'n';
+    else if (type == PieceType::Pawn) return 'p';
+    return '?';
 }
 
 #endif
