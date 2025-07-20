@@ -60,21 +60,18 @@ int main() {
         }
 
         else if (cmd == "move") {
-            string from, to, promo;
-            cin >> from >> to;
-            bool promotion = false;
+            // string from, to, promo;
+            // cin >> from >> to;
+            // bool promotion = false;
 
-            if (cin.peek() != '\n' && cin >> promo) {
-                promotion = true;
-            }
+            // if (cin.peek() != '\n' && cin >> promo) {
+            //     promotion = true;
+            // }
 
             // Get current player
             shared_ptr<Player> currentPlayer = whoseMove == Colour::White ? whitePlayer : blackPlayer;
-
-            // Create move and apply via Board
-            // If illegal, print message and continue
-            // If move ends game, declare winner
-
+            Move m = currentPlayer->getMove(board);
+           
             // Switch turn
             whoseMove = whoseMove == Colour::White ? Colour::Black : Colour::White;
         }
