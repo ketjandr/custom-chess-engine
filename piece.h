@@ -9,13 +9,16 @@ class Board;
 class Piece {
 protected:
   Colour colour;
+  PieceType type;
+
   virtual std::vector<LegalMove> getLegalMovesImpl(const Board &b) const = 0;
 
 public:
-  Piece(Colour colour);
+  Piece(Colour colour, PieceType type);
   virtual ~Piece() = default;
 
   Colour getColour() const;
+  PieceType getType() const;
   std::vector<LegalMove> getLegalMoves(const Board &b) const;
 };
 
