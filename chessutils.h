@@ -58,4 +58,15 @@ struct LegalMove {
     Action action = Action::AvoidCapture;
 };
 
+inline PieceType charToPieceType(char pieceChar) {
+    pieceChar = std::tolower(pieceChar);
+    if (pieceChar == 'k') return PieceType::King;
+    else if (pieceChar == 'q') return PieceType::Queen;
+    else if (pieceChar == 'r') return PieceType::Rook;
+    else if (pieceChar == 'b') return PieceType::Bishop;
+    else if (pieceChar == 'n') return PieceType::Knight;
+    else if (pieceChar == 'p') return PieceType::Pawn;
+    else return PieceType::Nothing;
+}
+
 #endif

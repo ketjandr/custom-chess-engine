@@ -17,6 +17,7 @@ class Board {
     std::unique_ptr<TextDisplay> td;
     std::unique_ptr<GraphicsDisplay> gd;
 
+
 public:
     // === Constructor / Destructor ===
     Board();
@@ -34,6 +35,7 @@ public:
     void removePiece(Position pos);
     Piece* getPiece(Position pos) const;
     bool isValidSetup() const;
+    void resetToStandardSetup();
 
     // === Display Utilities ===
     friend std::ostream &operator<<(std::ostream &out, const Board &b);
