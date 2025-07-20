@@ -19,7 +19,7 @@ public:
 
   Colour getColour() const;
   PieceType getType() const;
-  std::vector<LegalMove> getLegalMoves(const Board &b) const;
+  std::vector<LegalMove> getLegalMoves(const Position& from, const Board &b) const;
 };
 
 #endif

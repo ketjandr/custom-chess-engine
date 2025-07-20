@@ -11,7 +11,7 @@ PieceType Piece::getType() const {
   return type;
 }
 
-std::vector<LegalMove> Piece::getLegalMoves(const Board &b) const {
+std::vector<LegalMove> Piece::getLegalMoves(const Position& from, const Board &b) const {
   // we should add more here
   return getLegalMovesImpl(b);
 }
