@@ -13,7 +13,9 @@ bool Board::isCheckmate(Colour c) const { /* ... */ }
 bool Board::isStalemate(Colour c) const { /* ... */ }
 
 void Board::applyMove(Move m) { /* ... */ }
-void Board::setPiece(PieceType piece, Position pos) { /* ... */ }
+void Board::setPiece(PieceType piece, Colour c, Position pos) { /* ... */ }
+void removePiece(Position pos) { /* ... */ }
+Piece* getPiece(Position pos) { /* ... */ }
 bool Board::isValidSetup() const { /* ... */ }
 
 // === Display Utilities ===

@@ -30,7 +30,9 @@ public:
     bool isStalemate(Colour c) const;
 
     void applyMove(Move m);
-    void setPiece(PieceType piece, Position pos);
+    void setPiece(PieceType piece, Colour c, Position pos);
+    void removePiece(Position pos);
+    Piece* getPiece(Position pos) const;
     bool isValidSetup() const;
 
     // === Display Utilities ===
