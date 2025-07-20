@@ -6,12 +6,13 @@
 
 class Board;
 
-class Piece {
+class Piece
+{
 protected:
   Colour colour;
   PieceType type;
 
-  virtual std::vector<LegalMove> getLegalMovesImpl(const Board &b) const = 0;
+  virtual std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) const = 0;
 
 public:
   Piece(Colour colour, PieceType type);
@@ -19,7 +20,7 @@ public:
 
   Colour getColour() const;
   PieceType getType() const;
-  std::vector<LegalMove> getLegalMoves(const Position& from, const Board &b) const;
+  std::vector<LegalMove> getLegalMoves(const Position &from, const Board &b) const;
 };
 
 #endif

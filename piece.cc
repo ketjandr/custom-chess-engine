@@ -1,17 +1,20 @@
 #include "piece.h"
 
 Piece::Piece(Colour colour, PieceType type)
-  : colour{colour}, type{type} {}
+    : colour{colour}, type{type} {}
 
-Colour Piece::getColour() const {
+Colour Piece::getColour() const
+{
   return colour;
 }
 
-PieceType Piece::getType() const {
+PieceType Piece::getType() const
+{
   return type;
 }
 
-std::vector<LegalMove> Piece::getLegalMoves(const Position& from, const Board &b) const {
+std::vector<LegalMove> Piece::getLegalMoves(const Position &from, const Board &b) const
+{
   // we should add more here
-  return getLegalMovesImpl(b);
+  return getLegalMovesImpl(from, b);
 }
