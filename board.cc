@@ -6,23 +6,93 @@ Board::Board() { /* ... */ }
 Board::~Board() { /* ... */ }
 
 // === Core Logic ===
-void init() { /* ... */ };
+void Board::init()
+{
+    // iterate through each row
+    for (int i = 0; i < 8; ++i)
+    {
+        std::vector<Cell> rowcells;
+        // iterate through each column
+        for (char j = 97; j < 105; ++j)
+        {
+            Cell mycell{i, j};
+            rowcells.emplace_back(mycell);
+        }
+        cells.emplace_back(rowcells);
+    }
+};
 
 bool Board::isCheck(Colour c) const { /* ... */ }
 bool Board::isCheckmate(Colour c) const { /* ... */ }
 bool Board::isStalemate(Colour c) const { /* ... */ }
 
-void Board::applyMove(Move m) { /* ... */ }
+void Board::applyMove(Move m)
+{
+    // The cell the piece that is going to move
+    Cell &mycell = cells.at(m.from.row).at(m.from.col - 97);
+
+    // Vector of legal moves
+    std::vector<LegalMove> mylegalmoves = mycell.getPiece()->getLegalMoves(m.from, *this);
+
+    // find the legal move matching with Move m
+    auto it = mylegalmoves.begin();
+    for (; it != mylegalmoves.end(); ++it)
+    {
+        if ((*it).position == m.to)
+        {
+            break;
+        }
+    }
+
+    if (it != mylegalmoves.end())
+    {
+        // moving the piece from one cell to another
+        Cell &newcell = cells.at(m.to.row).at(m.to.col - 97)
+                            newcell.setPiece(mycell.getPiece());
+        mycell.setPiece(nullptr);
+
+        // handling en passant
+        if ((*it).isEnPassant)
+        {
+            if (newcell.getPiece()->getColour() == Colour::White)
+            {
+                // make sure piece is stack allocated, otherwise have to delete
+                cells.at(m.to.row - 1).at(m.to.col - 97).setPiece(nullptr);
+            }
+            else
+            {
+                cells.at(m.to.row + 1).at(m.to.col - 97).setPiece(nullptr);
+            }
+        }
+
+        // handling castling
+        else if ((*it).isCastling)
+        {
+        }
+
+        // handling promotion
+        else if ((*it).isPromotion)
+        {
+            if (m.promote_to == PieceType::Bishop)
+            {
+                // is piece field in cell heap allocated or stack allocated?
+                newcell.setPiece()
+            }
+        }
+    }
+}
 void Board::setPiece(PieceType piece, Colour c, Position pos) { /* ... */ }
 void Board::removePiece(Position pos) { /* ... */ }
-Piece* Board::getPiece(Position pos) { /* ... */ }
+Piece Board::getPiece(Position pos) { / ... * / }
 bool Board::isValidSetup() const { /* ... */ }
 
-void Board::resetToStandardSetup() {
+void Board::resetToStandardSetup()
+{
     clearBoard();
 
     // Set major pieces for both sides
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < 8; ++i)
+    {
         char col = 'a' + i;
 
         // Pawns
@@ -31,28 +101,29 @@ void Board::resetToStandardSetup() {
     }
 
     // White major pieces
-    setPiece(PieceType::Rook,   Colour::White, Position{1, 'a'});
+    setPiece(PieceType::Rook, Colour::White, Position{1, 'a'});
     setPiece(PieceType::Knight, Colour::White, Position{1, 'b'});
     setPiece(PieceType::Bishop, Colour::White, Position{1, 'c'});
-    setPiece(PieceType::Queen,  Colour::White, Position{1, 'd'});
-    setPiece(PieceType::King,   Colour::White, Position{1, 'e'});
+    setPiece(PieceType::Queen, Colour::White, Position{1, 'd'});
+    setPiece(PieceType::King, Colour::White, Position{1, 'e'});
     setPiece(PieceType::Bishop, Colour::White, Position{1, 'f'});
     setPiece(PieceType::Knight, Colour::White, Position{1, 'g'});
-    setPiece(PieceType::Rook,   Colour::White, Position{1, 'h'});
+    setPiece(PieceType::Rook, Colour::White, Position{1, 'h'});
 
     // Black major pieces
-    setPiece(PieceType::Rook,   Colour::Black, Position{8, 'a'});
+    setPiece(PieceType::Rook, Colour::Black, Position{8, 'a'});
     setPiece(PieceType::Knight, Colour::Black, Position{8, 'b'});
     setPiece(PieceType::Bishop, Colour::Black, Position{8, 'c'});
-    setPiece(PieceType::Queen,  Colour::Black, Position{8, 'd'});
-    setPiece(PieceType::King,   Colour::Black, Position{8, 'e'});
+    setPiece(PieceType::Queen, Colour::Black, Position{8, 'd'});
+    setPiece(PieceType::King, Colour::Black, Position{8, 'e'});
     setPiece(PieceType::Bishop, Colour::Black, Position{8, 'f'});
     setPiece(PieceType::Knight, Colour::Black, Position{8, 'g'});
-    setPiece(PieceType::Rook,   Colour::Black, Position{8, 'h'});
+    setPiece(PieceType::Rook, Colour::Black, Position{8, 'h'});
 }
 
 // === Display Utilities ===
-std::ostream &operator<<(std::ostream &out, const Board &b) {
+std::ostream &operator<<(std::ostream &out, const Board &b)
+{
     // Delegate to td->print or overload << on TextDisplay
     return out;
 }
