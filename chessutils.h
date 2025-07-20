@@ -30,8 +30,8 @@ enum class Action {
 
 // === Structs ===
 struct Position {
-    int row;
-    char col;
+    int row; // rows are 1-8
+    char col; // cols are a-h
 
     // Comparison operator
     bool operator==(const Position &other) const {
