@@ -11,7 +11,7 @@ TextDisplay::TextDisplay() {
     for (int row = 0; row < 8; ++row) {
         for (int col = 0; col < 8; ++col) {
             // White square if (row + col) % 2 == 0, else black square
-            theDisplay[row][col] = ((row + col) % 2 == 0) ? '_' : ' ';
+            theDisplay[row][col] = ((row + col) % 2 == 0) ? ' ' : '_';
         }
     }
 }
@@ -24,8 +24,8 @@ void TextDisplay::notify(Subject &whoNotified) {
     Cell &cell = dynamic_cast<Cell &>(whoNotified);
 
     Position pos = cell.getPosition();
-    int r = 8 - pos.row;
-    int c = pos.col - 'a';
+    int r = pos.row;
+    int c = pos.col;
 
     Piece *piece = cell.getPiece();
 
@@ -40,6 +40,8 @@ void TextDisplay::notify(Subject &whoNotified) {
 
         // Capital for white pieces
         if (colour == Colour::White) ch = std::toupper(ch);
+        else ch = std::tolower(ch);
+
         theDisplay[r][c] = ch;
     }
 }

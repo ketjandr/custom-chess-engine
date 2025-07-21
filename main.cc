@@ -96,14 +96,21 @@ int main() {
 
                         Colour c = isupper(pieceChar) ? Colour::White : Colour::Black;
                         PieceType pt = charToPieceType(pieceChar);
-                        Position pos{posStr[1], posStr[0]};
+
+                        int row = 8 - (posStr[1] - '0');
+                        int col = posStr[0] - 'a';
+                        Position pos{row, col};
 
                         board.setPiece(pt, c, pos);
                         cout << board;
                     } else if (subCmd == "-") {
                         string posStr;
                         cin >> posStr;
-                        Position pos{posStr[1], posStr[0]};
+
+                        int row = 8 - (posStr[1] - '0');
+                        int col = posStr[0] - 'a';
+                        Position pos{row, col};
+
                         board.removePiece(pos);
                         cout << board;
                     } else if (subCmd == "=") {

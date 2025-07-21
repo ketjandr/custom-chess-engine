@@ -2,7 +2,7 @@
 #include <iostream>
 
 // === Constructor / Destructor ===
-Board::Board() : kingWhite{nullptr}, kingBlack{nullptr}, turn{Colour::White} {
+Board::Board() : kingWhite{nullptr}, kingBlack{nullptr}, moveCounter{0} {
     // Create display observers
     td = std::make_unique<TextDisplay>();
     gd = std::make_unique<GraphicsDisplay>();
@@ -26,6 +26,44 @@ Board::Board() : kingWhite{nullptr}, kingBlack{nullptr}, turn{Colour::White} {
 }
 
 Board::~Board() { /* ... */ }
+
+// === Copy Constructor ===
+Board::Board(const Board &other)
+    : kingWhite{nullptr}, kingBlack{nullptr}, turn{other.turn} {
+    
+    // Create new display observers
+    td = std::make_unique<TextDisplay>();
+    gd = std::make_unique<GraphicsDisplay>();
+
+    // Copy cells and pieces
+    for (int i = 0; i < 8; ++i) {
+        std::vector<Cell> row;
+        for (int j = 0; j < 8; ++j) {
+            Position pos{i, j};
+            Cell copiedCell{pos};
+
+            // Copy piece (if exists)
+            Piece *origPiece = other.cells[i][j].getPiece();
+            if (origPiece) {
+                copiedCell.setPiece(origPiece->clone());  // assumes Piece::clone() implemented
+            }
+
+            // Attach displays
+            copiedCell.attach(td.get());
+            copiedCell.attach(gd.get());
+
+            // Track king pointers
+            if (copiedCell.getPiece() && copiedCell.getPiece()->getType() == PieceType::King) {
+                if (copiedCell.getPiece()->getColour() == Colour::White) kingWhite = &copiedCell;
+                else kingBlack = &copiedCell;
+            }
+
+            row.emplace_back(std::move(copiedCell));
+        }
+        cells.emplace_back(std::move(row));
+    }
+}
+
 
 // === Core Logic ===
 

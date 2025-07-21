@@ -13,15 +13,16 @@ class Board
     // === Fields ===
     Cell *kingWhite;
     Cell *kingBlack;
-    Colour turn;
     std::vector<std::vector<Cell>> cells;
     std::unique_ptr<TextDisplay> td;
     std::unique_ptr<GraphicsDisplay> gd;
+    int moveCounter;
 
 public:
     // === Constructor / Destructor ===
     Board();
     ~Board();
+    Board(const Board &other);
 
     // === Core Logic ===
     bool isCheck(Colour c) const;
