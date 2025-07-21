@@ -26,6 +26,9 @@ public:
     ~Board();
     Board(const Board &other);
 
+    // Getters/Setters
+    int getMoveCounter() const;
+
     // === Core Logic ===
     bool isCheck(Colour c) const;
     bool isCheckmate(Colour c) const;

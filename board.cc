@@ -76,6 +76,10 @@ Board::Board(const Board &other)
     }
 }
 
+// === Getters/Setters ===
+int Board::getMoveCounter() const {
+    return moveCounter;
+}
 
 // === Core Logic ===
 
@@ -138,7 +142,14 @@ void Board::applyMove(Move m)
         }
     }
 }
-void Board::setPiece(PieceType piece, Colour c, Position pos) { /* ... */ }
+
+// Places new piece onto Position pos
+void Board::setPiece(PieceType piece, Colour c, Position pos) { 
+    
+}
+
+void Board::setPiece(Piece *piece, Position from, Position to) { /* ... */ }
+
 void Board::removePiece(Position pos) { /* ... */ }
 Piece *Board::getPiece(Position pos) const { /* ... */ }
 
