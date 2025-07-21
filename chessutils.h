@@ -43,19 +43,13 @@ enum class Activity
 // === Structs ===
 struct Position
 {
-    int row;  // rows are 1-8
-    char col; // cols are a-h
+    int row;  // rows are 0-7
+    int col; // cols are 0-7
 
     // Comparison operator
     bool operator==(const Position &other) const
     {
         return row == other.row && col == other.col;
-    }
-
-    // Optional: order if using Position as key in map
-    bool operator<(const Position &other) const
-    {
-        return (row < other.row) || (row == other.row && col < other.col);
     }
 };
 

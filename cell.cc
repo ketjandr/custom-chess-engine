@@ -1,9 +1,9 @@
 #include "cell.h"
 
-Cell::Cell(int row, char col) : row{row}, col{col}, piece{nullptr} {}
+Cell::Cell(Position pos) : pos{pos}, piece{nullptr} {}
 
 Position Cell::getPosition() const {
-  return Position{row, col};
+  return pos;
 }
 
 Piece* Cell::getPiece() const {

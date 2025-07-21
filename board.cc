@@ -2,25 +2,32 @@
 #include <iostream>
 
 // === Constructor / Destructor ===
-Board::Board() { /* ... */ }
-Board::~Board() { /* ... */ }
+Board::Board() : kingWhite{nullptr}, kingBlack{nullptr}, turn{Colour::White} {
+    // Create display observers
+    td = std::make_unique<TextDisplay>();
+    gd = std::make_unique<GraphicsDisplay>();
 
-// === Core Logic ===
-void Board::init()
-{
-    // iterate through each row
+    // Initialize the 8x8 grid of Cells
     for (int i = 0; i < 8; ++i)
     {
         std::vector<Cell> rowcells;
-        // iterate through each column
-        for (char j = 'a'; j < 'h'; ++j)
+        for (int j = 0; j < 8; ++j)
         {
-            Cell mycell{i, j};
+            Cell mycell{Position{i, j}};
+
+            // Attach observers to each cell
+            mycell.attach(td.get());
+            mycell.attach(gd.get());
+
             rowcells.emplace_back(mycell);
         }
         cells.emplace_back(rowcells);
     }
-};
+}
+
+Board::~Board() { /* ... */ }
+
+// === Core Logic ===
 
 bool Board::isCheck(Colour c) const { /* ... */ }
 bool Board::isCheckmate(Colour c) const { /* ... */ }

@@ -17,8 +17,6 @@ int main() {
     shared_ptr<Player> whitePlayer;
     shared_ptr<Player> blackPlayer;
 
-    board.init(); // sets up the initial chess board
-
     while (cin >> cmd) {
         if (cin.fail()) break;
 

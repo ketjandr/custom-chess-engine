@@ -21,6 +21,7 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move two steps forward
+        // TODO: make sure no piece is blocking when moving 2 steps
         towards = Position{from.row + 2, from.col};
         if (movecounter == 0 && b.getPiece(towards)->getType() == PieceType::Nothing)
         {
@@ -78,7 +79,8 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
             mylegalmoves.emplace_back(m);
         }
 
-        // move two steps forward
+        // move two steps forward 
+        // TODO: make sure no piece is blocking when moving 2 steps
         towards = Position{from.row - 2, from.col};
         if (movecounter == 0 && b.getPiece(towards)->getType() == PieceType::Nothing)
         {

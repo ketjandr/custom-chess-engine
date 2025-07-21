@@ -6,12 +6,11 @@
 #include "piece.h"
 
 class Cell : public Subject {
-  int row;
-  char col;
+  Position pos;
   Piece* piece;
 
 public:
-  Cell(int row, char col);
+  Cell(Position pos);
 
   Position getPosition() const;
   Piece* getPiece() const;

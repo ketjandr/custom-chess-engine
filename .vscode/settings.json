@@ -34,6 +34,7 @@
         "stdexcept": "cpp",
         "typeinfo": "cpp",
         "format": "cpp",
-        "cstdio": "cpp"
+        "cstdio": "cpp",
+        "iostream": "cpp"
     }
 }
