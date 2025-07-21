@@ -10,18 +10,18 @@ Board::Board() : kingWhite{nullptr}, kingBlack{nullptr}, moveCounter{0} {
     // Initialize the 8x8 grid of Cells
     for (int i = 0; i < 8; ++i)
     {
-        std::vector<Cell> rowcells;
+        std::vector<Cell> rowCells;
         for (int j = 0; j < 8; ++j)
         {
-            Cell mycell{Position{i, j}};
+            Cell myCell{Position{i, j}};
 
             // Attach observers to each cell
-            mycell.attach(td.get());
-            mycell.attach(gd.get());
+            myCell.attach(td.get());
+            myCell.attach(gd.get());
 
-            rowcells.emplace_back(mycell);
+            rowcells.emplace_back(myCell);
         }
-        cells.emplace_back(rowcells);
+        cells.emplace_back(std::move(rowCells));
     }
 }
 
@@ -29,38 +29,50 @@ Board::~Board() { /* ... */ }
 
 // === Copy Constructor ===
 Board::Board(const Board &other)
-    : kingWhite{nullptr}, kingBlack{nullptr}, turn{other.turn} {
+    : kingWhite{nullptr}, kingBlack{nullptr}, moveCounter{other.moveCounter} {
     
-    // Create new display observers
+    // Create new displays
     td = std::make_unique<TextDisplay>();
     gd = std::make_unique<GraphicsDisplay>();
 
-    // Copy cells and pieces
+    // Initialize 8x8 Grid with empty positions
     for (int i = 0; i < 8; ++i) {
         std::vector<Cell> row;
         for (int j = 0; j < 8; ++j) {
-            Position pos{i, j};
-            Cell copiedCell{pos};
+            Cell cell{Position{i, j}};
 
-            // Copy piece (if exists)
-            Piece *origPiece = other.cells[i][j].getPiece();
-            if (origPiece) {
-                copiedCell.setPiece(origPiece->clone());  // assumes Piece::clone() implemented
-            }
+            // Attach observers to each cell
+            cell.attach(td.get());
+            cell.attach(gd.get());
 
-            // Attach displays
-            copiedCell.attach(td.get());
-            copiedCell.attach(gd.get());
-
-            // Track king pointers
-            if (copiedCell.getPiece() && copiedCell.getPiece()->getType() == PieceType::King) {
-                if (copiedCell.getPiece()->getColour() == Colour::White) kingWhite = &copiedCell;
-                else kingBlack = &copiedCell;
-            }
-
-            row.emplace_back(std::move(copiedCell));
+            row.emplace_back(std::move(cell));
         }
         cells.emplace_back(std::move(row));
+    }
+
+    // Clone pieces onto board
+    for (int i = 0; i < 8; ++i) {
+        for (int j = 0; j < 8; ++j) {
+            Piece *p = other.getPiece(Position{i, j});
+            if (!p) continue;
+
+            std::unique_ptr<Piece> clonedPiece = p->clone(); // TODO: Implement Piece::clone
+            Colour c = clonedPiece->getColour();
+            PieceType type = clonedPiece->getType();
+
+            // Add to this board's activePieces
+            activePieces.emplace_back(std::move(clonedPiece));
+            Piece *rawPtr = activePieces.back().get();
+
+            // Set piece into the cell
+            cells[i][j].setPiece(rawPtr);
+
+            // Track the kings
+            if (type == PieceType::King) {
+                if (c == Colour::White) kingWhite = &cells[i][j];
+                else kingBlack = &cells[i][j];
+            }
+        }
     }
 }
 

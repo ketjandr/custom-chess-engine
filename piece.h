@@ -3,9 +3,8 @@
 
 #include <vector>
 #include "chessutils.h"
-#include "board.h" // THIS IS NEW
 
-// class Board;
+class Board; // forward declaration
 
 class Piece
 {
@@ -24,6 +23,9 @@ public:
   PieceType getType() const;
   int getMoveCounter();
   std::vector<LegalMove> getLegalMoves(const Position &from, const Board &b);
+  
+  // Returns a deep copy of this Piece
+  virtual std::unique_ptr<Piece> clone() const = 0;
 };
 
 #endif

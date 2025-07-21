@@ -4,6 +4,7 @@
 #include <vector>
 #include <memory>
 #include "cell.h"
+#include "piece.h"
 #include "chessutils.h"
 #include "textdisplay.h"
 #include "graphicsdisplay.h"
@@ -16,6 +17,7 @@ class Board
     std::vector<std::vector<Cell>> cells;
     std::unique_ptr<TextDisplay> td;
     std::unique_ptr<GraphicsDisplay> gd;
+    std::vector<std::unique_ptr<Piece>> activePieces;
     int moveCounter;
 
 public:
