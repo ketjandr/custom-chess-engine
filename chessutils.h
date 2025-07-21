@@ -4,12 +4,14 @@
 #include <iostream>
 
 // === Enums ===
-enum class Colour {
+enum class Colour
+{
     Black,
     White
 };
 
-enum class PieceType {
+enum class PieceType
+{
     Pawn,
     Bishop,
     Knight,
@@ -19,7 +21,8 @@ enum class PieceType {
     Nothing
 };
 
-enum class Action {
+enum class Action
+{
     Capture,
     Check,
     CaptureCheck,
@@ -28,54 +31,79 @@ enum class Action {
     AvoidCaptureCaptureCheck
 };
 
+enum class Activity
+{
+    EnPassant,
+    Castling,
+    Promotion,
+    Nothing
+};
+
 // === Structs ===
-struct Position {
-    int row; // rows are 1-8
+struct Position
+{
+    int row;  // rows are 1-8
     char col; // cols are a-h
 
     // Comparison operator
-    bool operator==(const Position &other) const {
+    bool operator==(const Position &other) const
+    {
         return row == other.row && col == other.col;
     }
 
     // Optional: order if using Position as key in map
-    bool operator<(const Position &other) const {
+    bool operator<(const Position &other) const
+    {
         return (row < other.row) || (row == other.row && col < other.col);
     }
 };
 
-struct Move {
+struct Move
+{
     Position from;
     Position to;
     PieceType promote_to = PieceType::Nothing;
 };
 
-struct LegalMove {
+struct LegalMove
+{
     Position to;
-    bool isEnPassant = false;
-    bool isCastling = false;
-    bool isPromotion = false;
+    Activity activity = Activity::Nothing;
     Action action = Action::AvoidCapture;
 };
 
-inline PieceType charToPieceType(char pieceChar) {
+inline PieceType charToPieceType(char pieceChar)
+{
     pieceChar = std::tolower(pieceChar);
-    if (pieceChar == 'k') return PieceType::King;
-    else if (pieceChar == 'q') return PieceType::Queen;
-    else if (pieceChar == 'r') return PieceType::Rook;
-    else if (pieceChar == 'b') return PieceType::Bishop;
-    else if (pieceChar == 'n') return PieceType::Knight;
-    else if (pieceChar == 'p') return PieceType::Pawn;
+    if (pieceChar == 'k')
+        return PieceType::King;
+    else if (pieceChar == 'q')
+        return PieceType::Queen;
+    else if (pieceChar == 'r')
+        return PieceType::Rook;
+    else if (pieceChar == 'b')
+        return PieceType::Bishop;
+    else if (pieceChar == 'n')
+        return PieceType::Knight;
+    else if (pieceChar == 'p')
+        return PieceType::Pawn;
     return PieceType::Nothing;
 }
 
-char pieceTypeToChar(PieceType type) {
-    if (type == PieceType::King) return 'k';
-    else if (type == PieceType::Queen) return 'q';
-    else if (type == PieceType::Rook) return 'r';
-    else if (type == PieceType::Bishop) return 'b';
-    else if (type == PieceType::Knight) return 'n';
-    else if (type == PieceType::Pawn) return 'p';
+char pieceTypeToChar(PieceType type)
+{
+    if (type == PieceType::King)
+        return 'k';
+    else if (type == PieceType::Queen)
+        return 'q';
+    else if (type == PieceType::Rook)
+        return 'r';
+    else if (type == PieceType::Bishop)
+        return 'b';
+    else if (type == PieceType::Knight)
+        return 'n';
+    else if (type == PieceType::Pawn)
+        return 'p';
     return '?';
 }
 
