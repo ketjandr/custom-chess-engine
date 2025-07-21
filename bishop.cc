@@ -9,19 +9,50 @@ std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Boa
     LegalMove m;
     Position towards;
 
-    // loop through all possible cells for Bishop
-    for (int i = -2; i <= 2; ++i)
+    // Loop through all possible directions
+    for (int i = -1; i <= 1; ++i)
     {
-        for (int j = -2; j <= 2; ++j)
+        for (int j = -1; j <= 1; ++j)
         {
-            if (std::abs(i * j) == 2)
+            // check only 45 degree diagonals
+            if (std::abs(i * j) == 1)
             {
-                char col = from.col + j;
-                towards = Position{from.row + i, col};
-                if (b.getPiece(towards)->getType() == PieceType::Nothing)
+                int step = 1; // how many cells to go in that direction
+                int newrow = from.row + step * i;
+                char newcol = from.col + step * j;
+
+                // loop through all possible cell destinations in that direction
+                while ((0 <= newrow && newrow < 8) &&
+                       ('a' <= newcol && newcol <= 'h'))
                 {
-                    m.to = towards;
-                    mylegalmoves.emplace_back(m);
+                    // update the new row and new column to check
+                    newrow = from.row + step * i;
+                    newcol = from.col + step * j;
+                    towards = Position{newrow, newcol};
+
+                    // If there is no piece in destination
+                    if (b.getPiece(towards)->getType() == PieceType::Nothing)
+                    {
+                        m.to = towards;
+                        mylegalmoves.emplace_back(m);
+                    }
+
+                    // If there is a piece in destination and of opposite colour
+                    else if (b.getPiece(towards)->getColour() == opposeColour(colour))
+                    {
+                        m.to = towards;
+                        mylegalmoves.emplace_back(m);
+                        break;
+                    }
+
+                    // If there is a piece in destination and of my colour
+                    else
+                    {
+                        break;
+                    }
+
+                    // update step
+                    ++step;
                 }
             }
         }
