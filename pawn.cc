@@ -21,19 +21,19 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move two steps forward
-        if (movecounter == 0)
+        towards = Position{from.row + 2, from.col};
+        if (movecounter == 0 && b.getPiece(towards)->getType() == PieceType::Nothing)
         {
-            towards = Position{from.row + 2, from.col};
             m.to = towards;
             mylegalmoves.emplace_back(m);
         }
 
-        // move diagonally left (have to consider En Passant but havent)
+        // move diagonally left
         char move_col_left = from.col - 1;
         towards = Position{from.row + 1, move_col_left};
 
         // (Case: normal)
-        if (b.getPiece(towards)->getType() != PieceType::Nothing)
+        if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
             m.to = towards;
             mylegalmoves.emplace_back(m);
@@ -47,12 +47,12 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
             mylegalmoves.emplace_back(m);
         }
 
-        // move diagonally right (have to consider En Passant but havent)
+        // move diagonally right
         char move_col_right = from.col + 1;
         towards = Position{from.row + 1, move_col_right};
 
         // (Case: normal)
-        if (b.getPiece(towards)->getType() != PieceType::Nothing)
+        if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
             m.to = towards;
             mylegalmoves.emplace_back(m);
@@ -79,19 +79,19 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move two steps forward
-        if (movecounter == 0)
+        towards = Position{from.row - 2, from.col};
+        if (movecounter == 0 && b.getPiece(towards)->getType() == PieceType::Nothing)
         {
-            towards = Position{from.row - 2, from.col};
             m.to = towards;
             mylegalmoves.emplace_back(m);
         }
 
-        // move diagonally left (have to consider En Passant but havent)
+        // move diagonally left
         char move_col_left = from.col - 1;
         towards = Position{from.row - 1, move_col_left};
 
         // (Case: normal)
-        if (b.getPiece(towards)->getType() != PieceType::Nothing)
+        if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
             m.to = towards;
             mylegalmoves.emplace_back(m);
@@ -105,12 +105,12 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
             mylegalmoves.emplace_back(m);
         }
 
-        // move diagonally right (have to consider En Passant but havent)
+        // move diagonally right
         char move_col_right = from.col + 1;
         towards = Position{from.row - 1, move_col_right};
 
         // (Case: normal)
-        if (b.getPiece(towards)->getType() != PieceType::Nothing)
+        if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
             m.to = towards;
             mylegalmoves.emplace_back(m);
@@ -126,22 +126,6 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
     }
 
     return mylegalmoves;
-}
-
-Colour opposeColour(const Colour c)
-{
-    if (c == Colour::Black)
-    {
-        return Colour::White;
-    }
-    else if (c == Colour::White)
-    {
-        return Colour::Black;
-    }
-    else
-    {
-        return c;
-    }
 }
 
 bool Pawn::canEnPassant(Position from, Position to, const Board &b) const

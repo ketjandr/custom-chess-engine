@@ -107,4 +107,21 @@ char pieceTypeToChar(PieceType type)
     return '?';
 }
 
+// == Helper Functions ==
+Colour opposeColour(const Colour c)
+{
+    if (c == Colour::Black)
+    {
+        return Colour::White;
+    }
+    else if (c == Colour::White)
+    {
+        return Colour::Black;
+    }
+    else
+    {
+        return c;
+    }
+}
+
 #endif

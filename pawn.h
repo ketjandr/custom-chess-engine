@@ -2,8 +2,6 @@
 #define __PAWN_H__
 #include "piece.h"
 
-#endif
-
 class Pawn : public Piece
 {
     std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) override;
@@ -14,4 +12,4 @@ public:
     Pawn(Colour colour);
 };
 
-Colour opposeColour(const Colour c);
+#endif
