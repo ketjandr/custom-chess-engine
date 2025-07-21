@@ -37,6 +37,7 @@ public:
     Piece *getPiece(Position pos) const;
     bool isValidSetup() const;
     void resetToStandardSetup();
+    void clearBoard();
 
     // === Display Utilities ===
     friend std::ostream &operator<<(std::ostream &out, const Board &b);

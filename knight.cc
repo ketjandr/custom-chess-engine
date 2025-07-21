@@ -10,6 +10,7 @@ std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Boa
     Position towards;
 
     // loop through all possible cells for knight
+    // TO DO: check if there is a piece blocking
     for (int i = -2; i <= 2; ++i)
     {
         for (int j = -2; j <= 2; ++j)

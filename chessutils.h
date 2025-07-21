@@ -36,6 +36,7 @@ enum class Activity
     EnPassant,
     Castling,
     Promotion,
+    Capture,
     Nothing
 };
 

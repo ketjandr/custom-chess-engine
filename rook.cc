@@ -61,7 +61,7 @@ std::vector<LegalMove> Rook::getLegalMovesImpl(const Position &from, const Board
 
 bool Rook::canCastle(Position from, Position to, Board &b) const
 {
-    // check if already moved
+    // check if Rook has already moved
     if (movecounter > 0)
     {
         return false;

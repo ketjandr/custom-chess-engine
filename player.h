@@ -2,10 +2,10 @@
 #define PLAYER_H
 
 #include "chessutils.h"
-#include "move.h"
 #include "board.h"
 
-class Player {
+class Player
+{
 protected:
     Colour colour;
 
