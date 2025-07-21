@@ -59,7 +59,7 @@ std::vector<LegalMove> Rook::getLegalMovesImpl(const Position &from, const Board
     return mylegalmoves;
 }
 
-bool Rook::canCastle(Position from, Position to, const Board &b) const
+bool Rook::canCastle(Position from, Position to, Board &b) const
 {
     // check if already moved
     if (movecounter > 0)
@@ -68,11 +68,51 @@ bool Rook::canCastle(Position from, Position to, const Board &b) const
     }
 
     // check if king has already moved
-    if (b.getPiece({0, 'e'})->getType() != PieceType::King || b.getPiece({0, 'e'})->getMoveCounter() > 0)
+    if (b.getPiece({from.row, 'e'})->getType() != PieceType::King || b.getPiece({from.row, 'e'})->getMoveCounter() > 0)
     {
         return false;
     }
 
     // check if there are pieces in between rook and king
-    char small = s for ()
+    char small = std::min(from.col, 'e');
+    char big = std::max(from.col, 'e');
+    for (char i = small; i <= big; ++i)
+    {
+        if (b.getPiece({from.row, i})->getType() != PieceType::Nothing)
+        {
+            return false;
+        }
+    }
+
+    // if the rook is on the left side (check if king is checked in all positions)
+    if (from.col == 'a' && to.col == 'd')
+    {
+        for (char i = 'c'; i <= 'e'; ++i)
+        {
+            b.setPiece(b.getPiece({from.row, 'e'}), {from.row, 'e'}, {from.row, i});
+            if (b.isCheck(colour))
+            {
+                b.setPiece(b.getPiece({from.row, i}), {from.row, i}, {from.row, 'e'});
+                return false;
+            }
+            b.setPiece(b.getPiece({from.row, i}), {from.row, i}, {from.row, 'e'});
+        }
+    }
+
+    // if the rook is on the right side (check if king is checked in all positions)
+    if (from.col == 'h' && to.col == 'f')
+    {
+        for (char i = 'e'; i <= 'g'; ++i)
+        {
+            b.setPiece(b.getPiece({from.row, 'e'}), {from.row, 'e'}, {from.row, i});
+            if (b.isCheck(colour))
+            {
+                b.setPiece(b.getPiece({from.row, i}), {from.row, i}, {from.row, 'e'});
+                return false;
+            }
+            b.setPiece(b.getPiece({from.row, i}), {from.row, i}, {from.row, 'e'});
+        }
+    }
+
+    return true;
 }

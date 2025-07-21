@@ -32,7 +32,7 @@ public:
 
     void applyMove(Move m);
     void setPiece(PieceType piece, Colour c, Position pos);
-    void setPiece(Piece *piece, Position pos);
+    void setPiece(Piece *piece, Position from, Position to);
     void removePiece(Position pos);
     Piece *getPiece(Position pos) const;
     bool isValidSetup() const;
