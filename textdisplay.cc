@@ -3,6 +3,7 @@
 #include "subject.h"
 #include "chessutils.h"
 #include <iostream>
+#include <cctype>
 
 TextDisplay::TextDisplay() {
     theDisplay.resize(8, std::vector<char>(8, ' '));
@@ -41,4 +42,16 @@ void TextDisplay::notify(Subject &whoNotified) {
         if (colour == Colour::White) ch = std::toupper(ch);
         theDisplay[r][c] = ch;
     }
+}
+
+std::ostream &operator<<(std::ostream &out, const TextDisplay &td) {
+    for (int row = 0; row < 8; ++row) {
+        out << 8 - row << " ";
+        for (int col = 0; col < 8; ++col) {
+            out << td.theDisplay[row][col];
+        }
+        out << std::endl;
+    }
+    out << std::endl << "  abcdefgh" << std::endl;
+    return out;
 }
