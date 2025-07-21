@@ -1,0 +1,13 @@
+#ifndef __QUEEN_H__
+#define __QUEEN_H__
+#include "piece.h"
+
+class Queen : public Piece
+{
+    std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) override;
+
+public:
+    Queen(Colour colour);
+};
+
+#endif
