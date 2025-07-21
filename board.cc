@@ -144,6 +144,17 @@ void Board::applyMove(Move m)
 
 // Places new piece onto Position pos
 void Board::setPiece(PieceType pieceType, Colour c, Position pos) {
+
+    // Check if there's an existing King of Colour c, so that there are no duplicate Kings
+    if (pieceType == PieceType::King)
+        if (c == Colour::White && kingWhite) {
+            std::cerr << "Invalid placement: White King already exists on the board." << std::endl;
+            return;
+        } else if (c == Colour::Black && kingBlack) {
+            std::cerr << "Invalid placement: Black King already exists on the board." << std::endl;
+            return;
+        }
+
     std::unique_ptr<Piece> p;
 
     if (pieceType == PieceType::King)
@@ -165,28 +176,29 @@ void Board::setPiece(PieceType pieceType, Colour c, Position pos) {
     Piece *rawPtr = activePieces.back().get();
     cells[pos.row][pos.col].setPiece(rawPtr);
 
+    
+    // If piece created is King, set new ptr
     if (pieceType == PieceType::King)
         if (c == Colour::White) kingWhite = &cells[pos.row][pos.col];
         else kingBlack = &cells[pos.row][pos.col];
 }
 
 // Places existing piece from a Position onto another
-void Board::setPiece(Piece *piece, Position from, Position to) {
-    // Remove piece from the original cell
-    cells[from.row][from.col].removePiece();
-
+void Board::setPiece(Piece *piece, Position pos) {
     // Place piece in the new cell
-    cells[to.row][to.col].setPiece(piece);
+    cells[pos.row][pos.col].setPiece(piece);
 
     // If the piece moved was a king, update the king pointer
     if (piece->getType() == PieceType::King) {
-        if (piece->getColour() == Colour::White) kingWhite = &cells[to.row][to.col];
-        else kingBlack = &cells[to.row][to.col];
+        if (piece->getColour() == Colour::White) kingWhite = &cells[pos.row][pos.col];
+        else kingBlack = &cells[pos.row][pos.col];
     }
 }
 
-void Board::removePiece(Position pos) {
+Piece* Board::removePiece(Position pos) {
+    Piece *removed = cells[pos.row][pos.col].getPiece();
     cells[pos.row][pos.col].clearPiece();
+    return removed;
 }
 
 Piece *Board::getPiece(Position pos) const {
@@ -204,42 +216,54 @@ void Board::clearBoard() {
     kingBlack = nullptr;
 }
 
-bool Board::isValidSetup() const
-{ /* ... */}
+bool Board::isValidSetup() const {
+    // Must have one white king and one black king
+    if (!kingWhite || !kingBlack) return false;
 
-void Board::resetToStandardSetup()
-{
-    // clearBoard();
+    // Kings cannot be in check at setup
+    if (isCheck(Colour::White) || isCheck(Colour::Black)) return false;
 
-    // Set major pieces for both sides
-    for (int i = 0; i < 8; ++i)
-    {
-        char col = 'a' + i;
-
-        // Pawns
-        setPiece(PieceType::Pawn, Colour::White, Position{2, col});
-        setPiece(PieceType::Pawn, Colour::Black, Position{7, col});
+    // No pawns on first (row 0) or last row (row 7)
+    for (int col = 0; col < GRID_LENGTH; ++col) {
+        Piece *firstRowPiece = cells[0][col].getPiece();
+        Piece *lastRowPiece = cells[7][col].getPiece();
+        if ((firstRowPiece && firstRowPiece->getType() == PieceType::Pawn) ||
+            (lastRowPiece && lastRowPiece->getType() == PieceType::Pawn)) {
+            return false;
+        }
     }
 
-    // White major pieces
-    setPiece(PieceType::Rook, Colour::White, Position{1, 'a'});
-    setPiece(PieceType::Knight, Colour::White, Position{1, 'b'});
-    setPiece(PieceType::Bishop, Colour::White, Position{1, 'c'});
-    setPiece(PieceType::Queen, Colour::White, Position{1, 'd'});
-    setPiece(PieceType::King, Colour::White, Position{1, 'e'});
-    setPiece(PieceType::Bishop, Colour::White, Position{1, 'f'});
-    setPiece(PieceType::Knight, Colour::White, Position{1, 'g'});
-    setPiece(PieceType::Rook, Colour::White, Position{1, 'h'});
+    return true;
+}
 
-    // Black major pieces
-    setPiece(PieceType::Rook, Colour::Black, Position{8, 'a'});
-    setPiece(PieceType::Knight, Colour::Black, Position{8, 'b'});
-    setPiece(PieceType::Bishop, Colour::Black, Position{8, 'c'});
-    setPiece(PieceType::Queen, Colour::Black, Position{8, 'd'});
-    setPiece(PieceType::King, Colour::Black, Position{8, 'e'});
-    setPiece(PieceType::Bishop, Colour::Black, Position{8, 'f'});
-    setPiece(PieceType::Knight, Colour::Black, Position{8, 'g'});
-    setPiece(PieceType::Rook, Colour::Black, Position{8, 'h'});
+void Board::resetToStandardSetup() {
+    clearBoard();
+
+    // Place pawns
+    for (int col = 0; col < GRID_LENGTH; ++col) {
+        setPiece(PieceType::Pawn, Colour::Black, Position{1, col}); // Black pawns (rank 7)
+        setPiece(PieceType::Pawn, Colour::White, Position{6, col}); // White pawns (rank 2)
+    }
+
+    // Black back rank (rank 8)
+    setPiece(PieceType::Rook,   Colour::Black, Position{0, 0});
+    setPiece(PieceType::Knight, Colour::Black, Position{0, 1});
+    setPiece(PieceType::Bishop, Colour::Black, Position{0, 2});
+    setPiece(PieceType::Queen,  Colour::Black, Position{0, 3});
+    setPiece(PieceType::King,   Colour::Black, Position{0, 4});
+    setPiece(PieceType::Bishop, Colour::Black, Position{0, 5});
+    setPiece(PieceType::Knight, Colour::Black, Position{0, 6});
+    setPiece(PieceType::Rook,   Colour::Black, Position{0, 7});
+
+    // White back rank (rank 1)
+    setPiece(PieceType::Rook,   Colour::White, Position{7, 0});
+    setPiece(PieceType::Knight, Colour::White, Position{7, 1});
+    setPiece(PieceType::Bishop, Colour::White, Position{7, 2});
+    setPiece(PieceType::Queen,  Colour::White, Position{7, 3});
+    setPiece(PieceType::King,   Colour::White, Position{7, 4});
+    setPiece(PieceType::Bishop, Colour::White, Position{7, 5});
+    setPiece(PieceType::Knight, Colour::White, Position{7, 6});
+    setPiece(PieceType::Rook,   Colour::White, Position{7, 7});
 }
 
 // === Display Utilities ===

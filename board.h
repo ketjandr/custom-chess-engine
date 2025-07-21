@@ -36,8 +36,8 @@ public:
 
     void applyMove(Move m);
     void setPiece(PieceType pieceType, Colour c, Position pos);  // add new piece
-    void setPiece(Piece *piece, Position from, Position to); // move piece from one cell to another
-    void removePiece(Position pos);
+    void setPiece(Piece *piece, Position pos); // set an existing Piece to a Cell
+    Piece* removePiece(Position pos);
     Piece *getPiece(Position pos) const;
     void clearBoard();
     bool isValidSetup() const;
