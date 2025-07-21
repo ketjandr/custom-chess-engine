@@ -3,8 +3,9 @@
 
 #include <vector>
 #include "chessutils.h"
+#include "board.h" // THIS IS NEW
 
-class Board;
+// class Board;
 
 class Piece
 {
@@ -12,7 +13,7 @@ protected:
   Colour colour;
   PieceType type;
 
-  virtual std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) const = 0;
+  virtual std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) = 0;
 
 public:
   Piece(Colour colour, PieceType type);

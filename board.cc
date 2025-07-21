@@ -38,7 +38,7 @@ void Board::applyMove(Move m)
     auto it = mylegalmoves.begin();
     for (; it != mylegalmoves.end(); ++it)
     {
-        if ((*it).position == m.to)
+        if ((*it).to == m.to)
         {
             break;
         }
@@ -47,8 +47,8 @@ void Board::applyMove(Move m)
     if (it != mylegalmoves.end())
     {
         // moving the piece from one cell to another
-        Cell &newcell = cells.at(m.to.row).at(m.to.col - 97)
-                            newcell.setPiece(mycell.getPiece());
+        Cell &newcell = cells.at(m.to.row).at(m.to.col - 97);
+        newcell.setPiece(mycell.getPiece());
         mycell.setPiece(nullptr);
 
         // handling en passant
@@ -76,19 +76,22 @@ void Board::applyMove(Move m)
             if (m.promote_to == PieceType::Bishop)
             {
                 // is piece field in cell heap allocated or stack allocated?
-                newcell.setPiece()
+                // newcell.setPiece();
             }
         }
     }
 }
 void Board::setPiece(PieceType piece, Colour c, Position pos) { /* ... */ }
 void Board::removePiece(Position pos) { /* ... */ }
-Piece Board::getPiece(Position pos) { / ... * / }
-bool Board::isValidSetup() const { /* ... */ }
+Piece *Board::getPiece(Position pos) const { /* ... */ }
+
+bool Board::isValidSetup() const
+{ /* ... */
+}
 
 void Board::resetToStandardSetup()
 {
-    clearBoard();
+    // clearBoard();
 
     // Set major pieces for both sides
     for (int i = 0; i < 8; ++i)

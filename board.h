@@ -8,7 +8,8 @@
 #include "textdisplay.h"
 #include "graphicsdisplay.h"
 
-class Board {
+class Board
+{
     // === Fields ===
     Cell *kingWhite;
     Cell *kingBlack;
@@ -16,7 +17,6 @@ class Board {
     std::vector<std::vector<Cell>> cells;
     std::unique_ptr<TextDisplay> td;
     std::unique_ptr<GraphicsDisplay> gd;
-
 
 public:
     // === Constructor / Destructor ===
@@ -32,8 +32,9 @@ public:
 
     void applyMove(Move m);
     void setPiece(PieceType piece, Colour c, Position pos);
+    void setPiece(Piece *piece, Position pos);
     void removePiece(Position pos);
-    Piece* getPiece(Position pos) const;
+    Piece *getPiece(Position pos) const;
     bool isValidSetup() const;
     void resetToStandardSetup();
 
