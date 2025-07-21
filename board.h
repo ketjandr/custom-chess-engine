@@ -31,8 +31,8 @@ public:
     bool isStalemate(Colour c) const;
 
     void applyMove(Move m);
-    void setPiece(PieceType piece, Colour c, Position pos);
-    void setPiece(Piece *piece, Position from, Position to);
+    void setPiece(PieceType piece, Colour c, Position pos);  // add new piece
+    void setPiece(Piece *piece, Position from, Position to); // move piece from one cell to another
     void removePiece(Position pos);
     Piece *getPiece(Position pos) const;
     bool isValidSetup() const;

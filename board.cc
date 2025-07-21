@@ -13,7 +13,7 @@ void Board::init()
     {
         std::vector<Cell> rowcells;
         // iterate through each column
-        for (char j = 97; j < 105; ++j)
+        for (char j = 'a'; j < 'h'; ++j)
         {
             Cell mycell{i, j};
             rowcells.emplace_back(mycell);
