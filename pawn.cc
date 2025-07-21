@@ -3,7 +3,7 @@
 
 Pawn::Pawn(Colour colour) : Piece{colour, PieceType::Pawn} {}
 
-std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board &b)
+std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board &b) // HAS NOT ACCOUNT FOR OUT OF BOUNDS
 {
     std::vector<LegalMove> mylegalmoves;
     Position towards;
@@ -128,7 +128,7 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
     return mylegalmoves;
 }
 
-bool Pawn::canEnPassant(Position from, Position to, const Board &b) const
+bool Pawn::canEnPassant(Position from, Position to, const Board &b) const // HAS NOT ACCOUNT FOR OUT OF BOUNDS
 {
     // check if from and to are diagonal
     if (std::abs(from.row - to.row) != 1 || std::abs(from.col - to.col) != 1)

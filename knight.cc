@@ -3,7 +3,7 @@
 
 Knight::Knight(Colour colour) : Piece{colour, PieceType::Knight} {}
 
-std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Board &b)
+std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Board &b) // HAS NOT ACCOUNT FOR OUT OF BOUNDS
 {
     std::vector<LegalMove> mylegalmoves;
     LegalMove m;
