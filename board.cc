@@ -143,7 +143,7 @@ void Board::applyMove(Move m)
 }
 
 // Places new piece onto Position pos
-void Board::setPiece(PieceType pieceType, Colour c, Position pos) {
+void Board::createPiece(PieceType pieceType, Colour c, Position pos) {
 
     // Check if there's an existing King of Colour c, so that there are no duplicate Kings
     if (pieceType == PieceType::King)
@@ -241,29 +241,29 @@ void Board::resetToStandardSetup() {
 
     // Place pawns
     for (int col = 0; col < GRID_LENGTH; ++col) {
-        setPiece(PieceType::Pawn, Colour::Black, Position{1, col}); // Black pawns (rank 7)
-        setPiece(PieceType::Pawn, Colour::White, Position{6, col}); // White pawns (rank 2)
+        createPiece(PieceType::Pawn, Colour::Black, Position{1, col}); // Black pawns (rank 7)
+        createPiece(PieceType::Pawn, Colour::White, Position{6, col}); // White pawns (rank 2)
     }
 
     // Black back rank (rank 8)
-    setPiece(PieceType::Rook,   Colour::Black, Position{0, 0});
-    setPiece(PieceType::Knight, Colour::Black, Position{0, 1});
-    setPiece(PieceType::Bishop, Colour::Black, Position{0, 2});
-    setPiece(PieceType::Queen,  Colour::Black, Position{0, 3});
-    setPiece(PieceType::King,   Colour::Black, Position{0, 4});
-    setPiece(PieceType::Bishop, Colour::Black, Position{0, 5});
-    setPiece(PieceType::Knight, Colour::Black, Position{0, 6});
-    setPiece(PieceType::Rook,   Colour::Black, Position{0, 7});
+    createPiece(PieceType::Rook,   Colour::Black, Position{0, 0});
+    createPiece(PieceType::Knight, Colour::Black, Position{0, 1});
+    createPiece(PieceType::Bishop, Colour::Black, Position{0, 2});
+    createPiece(PieceType::Queen,  Colour::Black, Position{0, 3});
+    createPiece(PieceType::King,   Colour::Black, Position{0, 4});
+    createPiece(PieceType::Bishop, Colour::Black, Position{0, 5});
+    createPiece(PieceType::Knight, Colour::Black, Position{0, 6});
+    createPiece(PieceType::Rook,   Colour::Black, Position{0, 7});
 
     // White back rank (rank 1)
-    setPiece(PieceType::Rook,   Colour::White, Position{7, 0});
-    setPiece(PieceType::Knight, Colour::White, Position{7, 1});
-    setPiece(PieceType::Bishop, Colour::White, Position{7, 2});
-    setPiece(PieceType::Queen,  Colour::White, Position{7, 3});
-    setPiece(PieceType::King,   Colour::White, Position{7, 4});
-    setPiece(PieceType::Bishop, Colour::White, Position{7, 5});
-    setPiece(PieceType::Knight, Colour::White, Position{7, 6});
-    setPiece(PieceType::Rook,   Colour::White, Position{7, 7});
+    createPiece(PieceType::Rook,   Colour::White, Position{7, 0});
+    createPiece(PieceType::Knight, Colour::White, Position{7, 1});
+    createPiece(PieceType::Bishop, Colour::White, Position{7, 2});
+    createPiece(PieceType::Queen,  Colour::White, Position{7, 3});
+    createPiece(PieceType::King,   Colour::White, Position{7, 4});
+    createPiece(PieceType::Bishop, Colour::White, Position{7, 5});
+    createPiece(PieceType::Knight, Colour::White, Position{7, 6});
+    createPiece(PieceType::Rook,   Colour::White, Position{7, 7});
 }
 
 // === Display Utilities ===

@@ -101,7 +101,7 @@ int main() {
                         int col = posStr[0] - 'a';
                         Position pos{row, col};
 
-                        board.setPiece(pt, c, pos);
+                        board.createPiece(pt, c, pos);
                         cout << board;
                     } else if (subCmd == "-") {
                         string posStr;
