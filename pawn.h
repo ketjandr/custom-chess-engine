@@ -6,9 +6,12 @@
 
 class Pawn : public Piece
 {
-    int movecounter = 0;
     std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) override;
-    bool canEnPassant(Position pos, const Board &b) const;
+    bool canEnPassant(Position from, Position to, const Board &b) const;
     bool canPromote(Position pos) const;
-    int getMoveCounter();
+
+public:
+    Pawn(Colour colour);
 };
+
+Colour opposeColour(const Colour c);

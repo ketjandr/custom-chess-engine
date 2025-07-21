@@ -1,4 +1,12 @@
 #include "pawn.h"
+#include <stdlib.h>
+
+Pawn::Pawn(Colour colour) : Piece{colour, PieceType::Pawn} {}
+
+int Pawn::getMoveCounter()
+{
+    return movecounter;
+}
 
 std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board &b)
 {
@@ -84,4 +92,32 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
     }
 
     return mylegalmoves;
+}
+
+Colour opposeColour(const Colour c)
+{
+    if (c == Colour::Black)
+    {
+        return Colour::White;
+    }
+    else if (c == Colour::White)
+    {
+        return Colour::Black;
+    }
+    else
+    {
+        return c;
+    }
+}
+
+bool Pawn::canEnPassant(Position from, Position to, const Board &b) const
+{
+    // check if from and to are diagonal
+    if (std::abs(from.row - to.row) != 1 || std::abs(from.col - to.col) != 1)
+    {
+        return false;
+    }
+
+    // check if adjacent to from is pawn of opponent colour
+    int adjacent_direction = from.row - to.row;
 }

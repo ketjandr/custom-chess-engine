@@ -10,6 +10,7 @@
 class Piece
 {
 protected:
+  int movecounter = 0; // NEW
   Colour colour;
   PieceType type;
 
@@ -21,7 +22,8 @@ public:
 
   Colour getColour() const;
   PieceType getType() const;
-  std::vector<LegalMove> getLegalMoves(const Position &from, const Board &b) const;
+  int getMoveCounter();
+  std::vector<LegalMove> getLegalMoves(const Position &from, const Board &b);
 };
 
 #endif
