@@ -165,13 +165,13 @@ bool Pawn::canEnPassant(Position from, Position to, const Board &b) const // HAS
 bool Pawn::canPromote(Position pos) const
 {
     // if colour is white
-    if (colour == Colour::White && pos.row == 8)
+    if (colour == Colour::White && pos.row == 7)
     {
         return true;
     }
 
     // if colour is black
-    else if (colour == Colour::Black && pos.row == 1)
+    else if (colour == Colour::Black && pos.row == 0)
     {
         return true;
     }
