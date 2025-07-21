@@ -8,10 +8,10 @@ Board::Board() : kingWhite{nullptr}, kingBlack{nullptr}, moveCounter{0} {
     gd = std::make_unique<GraphicsDisplay>();
 
     // Initialize the 8x8 grid of Cells
-    for (int i = 0; i < 8; ++i)
+    for (int i = 0; i < GRID_LENGTH; ++i)
     {
         std::vector<Cell> rowCells;
-        for (int j = 0; j < 8; ++j)
+        for (int j = 0; j < GRID_LENGTH; ++j)
         {
             Cell myCell{Position{i, j}};
 
@@ -36,9 +36,9 @@ Board::Board(const Board &other)
     gd = std::make_unique<GraphicsDisplay>();
 
     // Initialize 8x8 Grid with empty positions
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < GRID_LENGTH; ++i) {
         std::vector<Cell> row;
-        for (int j = 0; j < 8; ++j) {
+        for (int j = 0; j < GRID_LENGTH; ++j) {
             Cell cell{Position{i, j}};
 
             // Attach observers to each cell
@@ -51,8 +51,8 @@ Board::Board(const Board &other)
     }
 
     // Clone pieces onto board
-    for (int i = 0; i < 8; ++i) {
-        for (int j = 0; j < 8; ++j) {
+    for (int i = 0; i < GRID_LENGTH; ++i) {
+        for (int j = 0; j < GRID_LENGTH; ++j) {
             Piece *p = other.getPiece(Position{i, j});
             if (!p) continue;
 
@@ -82,7 +82,6 @@ int Board::getMoveCounter() const {
 }
 
 // === Core Logic ===
-
 bool Board::isCheck(Colour c) const { /* ... */ }
 bool Board::isCheckmate(Colour c) const { /* ... */ }
 bool Board::isStalemate(Colour c) const { /* ... */ }
@@ -144,18 +143,69 @@ void Board::applyMove(Move m)
 }
 
 // Places new piece onto Position pos
-void Board::setPiece(PieceType piece, Colour c, Position pos) { 
-    
+void Board::setPiece(PieceType pieceType, Colour c, Position pos) {
+    std::unique_ptr<Piece> p;
+
+    if (pieceType == PieceType::King)
+        p = std::make_unique<King>(c);
+    else if (pieceType == PieceType::Queen)
+        p = std::make_unique<Queen>(c);
+    else if (pieceType == PieceType::Rook)
+        p = std::make_unique<Rook>(c);
+    else if (pieceType == PieceType::Bishop)
+        p = std::make_unique<Bishop>(c);
+    else if (pieceType == PieceType::Knight)
+        p = std::make_unique<Knight>(c);
+    else if (pieceType == PieceType::Pawn)
+        p = std::make_unique<Pawn>(c);
+    else
+        return;
+
+    activePieces.emplace_back(std::move(p));
+    Piece *rawPtr = activePieces.back().get();
+    cells[pos.row][pos.col].setPiece(rawPtr);
+
+    if (pieceType == PieceType::King)
+        if (c == Colour::White) kingWhite = &cells[pos.row][pos.col];
+        else kingBlack = &cells[pos.row][pos.col];
 }
 
-void Board::setPiece(Piece *piece, Position from, Position to) { /* ... */ }
+// Places existing piece from a Position onto another
+void Board::setPiece(Piece *piece, Position from, Position to) {
+    // Remove piece from the original cell
+    cells[from.row][from.col].removePiece();
 
-void Board::removePiece(Position pos) { /* ... */ }
-Piece *Board::getPiece(Position pos) const { /* ... */ }
+    // Place piece in the new cell
+    cells[to.row][to.col].setPiece(piece);
+
+    // If the piece moved was a king, update the king pointer
+    if (piece->getType() == PieceType::King) {
+        if (piece->getColour() == Colour::White) kingWhite = &cells[to.row][to.col];
+        else kingBlack = &cells[to.row][to.col];
+    }
+}
+
+void Board::removePiece(Position pos) {
+    cells[pos.row][pos.col].clearPiece();
+}
+
+Piece *Board::getPiece(Position pos) const {
+    return cells[pos.row][pos.col].getPiece();
+}
+
+void Board::clearBoard() {
+    for (int i = 0; i < GRID_LENGTH; ++i) {
+        for (int j = 0; j < GRID_LENGTH; ++j) {
+            removePiece(Position{i, j});
+        }
+    }
+    activePieces.clear();
+    kingWhite = nullptr;
+    kingBlack = nullptr;
+}
 
 bool Board::isValidSetup() const
-{ /* ... */
-}
+{ /* ... */}
 
 void Board::resetToStandardSetup()
 {

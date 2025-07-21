@@ -35,13 +35,13 @@ public:
     bool isStalemate(Colour c) const;
 
     void applyMove(Move m);
-    void setPiece(PieceType piece, Colour c, Position pos);  // add new piece
+    void setPiece(PieceType pieceType, Colour c, Position pos);  // add new piece
     void setPiece(Piece *piece, Position from, Position to); // move piece from one cell to another
     void removePiece(Position pos);
     Piece *getPiece(Position pos) const;
+    void clearBoard();
     bool isValidSetup() const;
     void resetToStandardSetup();
-    void clearBoard();
 
     // === Display Utilities ===
     friend std::ostream &operator<<(std::ostream &out, const Board &b);

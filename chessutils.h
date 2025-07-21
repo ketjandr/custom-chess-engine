@@ -3,6 +3,9 @@
 
 #include <iostream>
 
+// === Constants ===
+const int GRID_LENGTH = 8;
+
 // === Enums ===
 enum class Colour
 {
