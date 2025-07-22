@@ -3,11 +3,15 @@
 
 Pawn::Pawn(Colour colour) : Piece{colour, PieceType::Pawn} {}
 
-std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board &b)
+int Pawn::getTwoStep_MoveCounter() const
+{
+    return TwoStep_MoveCounter;
+}
+
+std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board &b) const
 {
     std::vector<LegalMove> mylegalmoves;
     Position towards;
-    LegalMove m;
 
     // -- if colour is black --
     if (b.getPiece(from)->getColour() == Colour::Black)
@@ -20,8 +24,9 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
 
         // move one step forward
         towards = Position{from.row + 1, from.col};
-        if (b.getPiece(towards)->getType() == PieceType::Nothing)
+        if (!b.getPiece(towards))
         {
+            LegalMove m;
             m.to = towards;
             // check if pawn is going towards the edge
             if (canPromote(towards))
@@ -34,9 +39,10 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         // move two steps forward
         towards = Position{from.row + 2, from.col};
         if (moveCounter == 0 &&
-            b.getPiece({from.row + 1, from.col})->getType() == PieceType::Nothing &&
-            b.getPiece(towards)->getType() == PieceType::Nothing)
+            !b.getPiece({from.row + 1, from.col}) &&
+            !b.getPiece(towards))
         {
+            LegalMove m;
             m.to = towards;
             mylegalmoves.emplace_back(m);
         }
@@ -45,8 +51,9 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         towards = Position{from.row + 1, from.col - 1};
 
         // (Case: normal)
-        if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
+        if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
+            LegalMove m;
             m.to = towards;
             // check if can promote
             if (canPromote(towards))
@@ -63,6 +70,7 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         // (Case: En Passant)
         else if (canEnPassant(from, towards, b))
         {
+            LegalMove m;
             m.to = towards;
             m.activity = Activity::EnPassant;
             mylegalmoves.emplace_back(m);
@@ -72,8 +80,9 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         towards = Position{from.row + 1, from.col + 1};
 
         // (Case: normal)
-        if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
+        if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
+            LegalMove m;
             m.to = towards;
             // check if can promote
             if (canPromote(towards))
@@ -90,6 +99,7 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         // (Case: En Passant)
         else if (canEnPassant(from, towards, b))
         {
+            LegalMove m;
             m.to = towards;
             m.activity = Activity::EnPassant;
             mylegalmoves.emplace_back(m);
@@ -107,8 +117,9 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
 
         // move one step forward
         towards = Position{from.row - 1, from.col};
-        if (b.getPiece(towards)->getType() == PieceType::Nothing)
+        if (!b.getPiece(towards))
         {
+            LegalMove m;
             m.to = towards;
             // check if pawn is going towards the edge
             if (canPromote(towards))
@@ -121,9 +132,10 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         // move two steps forward
         towards = Position{from.row - 2, from.col};
         if (moveCounter == 0 &&
-            b.getPiece({from.row - 1, from.col})->getType() == PieceType::Nothing &&
-            b.getPiece(towards)->getType() == PieceType::Nothing)
+            !b.getPiece({from.row - 1, from.col}) &&
+            !b.getPiece(towards))
         {
+            LegalMove m;
             m.to = towards;
             mylegalmoves.emplace_back(m);
         }
@@ -132,8 +144,9 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         towards = Position{from.row - 1, from.col - 1};
 
         // (Case: normal)
-        if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
+        if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
+            LegalMove m;
             m.to = towards;
             // check if can promote
             if (canPromote(towards))
@@ -150,6 +163,7 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         // (Case: En Passant)
         else if (canEnPassant(from, towards, b))
         {
+            LegalMove m;
             m.to = towards;
             m.activity = Activity::EnPassant;
             mylegalmoves.emplace_back(m);
@@ -159,8 +173,9 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         towards = Position{from.row - 1, from.col + 1};
 
         // (Case: normal)
-        if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
+        if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
+            LegalMove m;
             m.to = towards;
             // check if can promote
             if (canPromote(towards))
@@ -177,6 +192,7 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         // (Case: En Passant)
         else if (canEnPassant(from, towards, b))
         {
+            LegalMove m;
             m.to = towards;
             m.activity = Activity::EnPassant;
             mylegalmoves.emplace_back(m);
@@ -210,12 +226,17 @@ bool Pawn::canEnPassant(Position from, Position to, const Board &b) const
     }
 
     // check if adjacent to from is pawn of opponent colour, movecounter only once, etc.
-    if (b.getPiece({from.row, adjacent})->getType() == PieceType::Pawn &&
+    if (b.getPiece({from.row, adjacent}) &&
+        b.getPiece({from.row, adjacent})->getType() == PieceType::Pawn &&
         b.getPiece({from.row, adjacent})->getColour() == opposeColour(colour) &&
-        b.getPiece({from.row, adjacent})->getMoveCounter() == 1 &&
-        b.getPiece(to)->getType() == PieceType::Nothing)
+        !b.getPiece(to))
     {
-        return true;
+        // check if directly next move
+        Pawn *mypawn = dynamic_cast<Pawn *>(b.getPiece({from.row, adjacent}));
+        if (mypawn->getTwoStep_MoveCounter() == b.getMoveCounter())
+        {
+            return true;
+        }
     }
 
     // Otherwise
@@ -239,6 +260,7 @@ bool Pawn::canPromote(Position pos) const
     return false;
 }
 
-std::unique_ptr<Piece> Pawn::clone() const {
+std::unique_ptr<Piece> Pawn::clone() const
+{
     return std::make_unique<Pawn>(*this);
 }

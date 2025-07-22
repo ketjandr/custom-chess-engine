@@ -3,10 +3,9 @@
 
 King::King(Colour colour) : Piece{colour, PieceType::King} {}
 
-std::vector<LegalMove> King::getLegalMovesImpl(const Position &from, const Board &b)
+std::vector<LegalMove> King::getLegalMovesImpl(const Position &from, const Board &b) const
 {
     std::vector<LegalMove> mylegalmoves;
-    LegalMove m;
     Position towards;
 
     // handle one step moves
@@ -21,9 +20,10 @@ std::vector<LegalMove> King::getLegalMovesImpl(const Position &from, const Board
             // check if cell in bounds
             if ((0 <= newrow && newrow < 8) && (0 <= newcol && newcol < 8))
             {
+                LegalMove m;
                 towards = Position{newrow, newcol};
                 // If there is no piece in destination
-                if (b.getPiece(towards)->getType() == PieceType::Nothing)
+                if (!b.getPiece(towards))
                 {
                     m.to = towards;
                     mylegalmoves.emplace_back(m);
@@ -42,6 +42,7 @@ std::vector<LegalMove> King::getLegalMovesImpl(const Position &from, const Board
 
     // handle castling moves
     // (when rook is in left)
+    LegalMove m;
     towards = Position{from.row, 2};
     if (canCastle(from, towards, b))
     {
@@ -100,7 +101,8 @@ bool King::canCastle(Position from, Position to, const Board &b) const
     }
 
     // check if rook has not moved
-    if (b.getPiece({from.row, rook_col})->getType() != PieceType::Rook ||
+    if (!b.getPiece({from.row, rook_col}) ||
+        b.getPiece({from.row, rook_col})->getType() != PieceType::Rook ||
         b.getPiece({from.row, rook_col})->getMoveCounter() > 0)
     {
         return false;
@@ -111,7 +113,7 @@ bool King::canCastle(Position from, Position to, const Board &b) const
     int large = std::max(rook_col, 4);
     for (int i = small + 1; i < large; ++i)
     {
-        if (b.getPiece({from.row, i})->getType() != PieceType::Nothing)
+        if (b.getPiece({from.row, i}))
         {
             return false;
         }
@@ -124,7 +126,7 @@ bool King::canCastle(Position from, Position to, const Board &b) const
     for (int i = small; i <= large; ++i)
     {
         tempboard.movePiece({from.row, 4}, {from.row, i});
-        if (tempboard.isCheck(colour))
+        if (tempboard.isCheck(colour)) // move piece doesn't depend on the movecounter of any of the pieces
         {
             tempboard.movePiece({from.row, i}, {from.row, 4});
             return false;
@@ -136,6 +138,7 @@ bool King::canCastle(Position from, Position to, const Board &b) const
     return true;
 }
 
-std::unique_ptr<Piece> King::clone() const {
+std::unique_ptr<Piece> King::clone() const
+{
     return std::make_unique<King>(*this);
 }

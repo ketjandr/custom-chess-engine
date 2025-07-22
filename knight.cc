@@ -3,10 +3,9 @@
 
 Knight::Knight(Colour colour) : Piece{colour, PieceType::Knight} {}
 
-std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Board &b)
+std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Board &b) const
 {
     std::vector<LegalMove> mylegalmoves;
-    LegalMove m;
     Position towards;
 
     // loop through all possible cells for knight
@@ -21,13 +20,14 @@ std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Boa
                 0 <= newrow < 8 &&
                 0 <= newcol < 8)
             {
+                LegalMove m;
                 towards = Position{newrow, newcol};
-                if (b.getPiece(towards)->getType() == PieceType::Nothing)
+                if (!b.getPiece(towards))
                 {
                     m.to = towards;
                     mylegalmoves.emplace_back(m);
                 }
-                else if (b.getPiece(towards)->getType() != PieceType::Nothing &&
+                else if (b.getPiece(towards) &&
                          b.getPiece(towards)->getColour() == opposeColour(colour))
                 {
                     m.to = towards;
@@ -42,6 +42,7 @@ std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Boa
     return mylegalmoves;
 }
 
-std::unique_ptr<Piece> Knight::clone() const {
+std::unique_ptr<Piece> Knight::clone() const
+{
     return std::make_unique<Knight>(*this);
 }

@@ -5,7 +5,7 @@
 
 class King : public Piece
 {
-    std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) override;
+    std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) const override;
     bool canCastle(Position from, Position to, const Board &b) const;
 
 public:

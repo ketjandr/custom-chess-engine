@@ -4,7 +4,7 @@
 Piece::Piece(Colour colour, PieceType type)
     : colour{colour}, type{type} {}
 
-int Piece::getMoveCounter()
+int Piece::getMoveCounter() const
 {
   return moveCounter;
 }
@@ -19,7 +19,7 @@ PieceType Piece::getType() const
   return type;
 }
 
-std::vector<LegalMove> Piece::getLegalMoves(const Position &from, const Board &b)
+std::vector<LegalMove> Piece::getLegalMoves(const Position &from, const Board &b) const
 {
   // Here, add the check that each move doesn't result in the king being checked
   std::vector<LegalMove> mylegalmoves = getLegalMovesImpl(from, b);
@@ -50,17 +50,17 @@ std::vector<LegalMove> Piece::getLegalMoves(const Position &from, const Board &b
       }
     }
 
-    // if activity is Promotion or Promotion and Capture      NEED TO KNOW WHAT PIECE TO PROMOTE_TO
-    // else if ((*it).activity == Activity::Promotion || (*it).activity == Activity::CapturePromotion)
-    // {
-    //   // if activity is CapturePromotion
-    //   if ((*it).activity == Activity::CapturePromotion){
-    //     tempboard.removePiece((*it).to);
-    //   }
+    // if activity is Promotion or Promotion and Capture
+    else if ((*it).activity == Activity::Promotion || (*it).activity == Activity::CapturePromotion)
+    {
+      // if activity is CapturePromotion
+      if ((*it).activity == Activity::CapturePromotion)
+      {
+        tempboard.removePiece((*it).to);
+      }
 
-    //   tempboard.removePiece(from);
-    //   tempboard.createPiece();
-    // }
+      tempboard.movePiece(from, (*it).to);
+    }
 
     // if activity is Nothing
     else if ((*it).activity == Activity::Nothing)

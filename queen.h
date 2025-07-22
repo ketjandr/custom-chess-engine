@@ -5,7 +5,7 @@
 
 class Queen : public Piece
 {
-    std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) override;
+    std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) const override;
 
 public:
     Queen(Colour colour);

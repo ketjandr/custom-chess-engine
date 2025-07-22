@@ -20,8 +20,7 @@ enum class PieceType
     Knight,
     Rook,
     King,
-    Queen,
-    Nothing
+    Queen
 };
 
 enum class Action
@@ -61,7 +60,7 @@ struct Move
 {
     Position from;
     Position to;
-    PieceType promote_to = PieceType::Nothing;
+    PieceType promote_to = PieceType::Pawn;
 };
 
 struct LegalMove
@@ -86,7 +85,7 @@ inline PieceType charToPieceType(char pieceChar)
         return PieceType::Knight;
     else if (pieceChar == 'p')
         return PieceType::Pawn;
-    return PieceType::Nothing;
+    return PieceType::Pawn;
 }
 
 char pieceTypeToChar(PieceType type)

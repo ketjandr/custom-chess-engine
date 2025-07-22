@@ -13,7 +13,7 @@ protected:
   Colour colour;
   PieceType type;
 
-  virtual std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) = 0;
+  virtual std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) const = 0;
 
 public:
   Piece(Colour colour, PieceType type);
@@ -21,8 +21,8 @@ public:
 
   Colour getColour() const;
   PieceType getType() const;
-  int getMoveCounter();
-  std::vector<LegalMove> getLegalMoves(const Position &from, const Board &b);
+  int getMoveCounter() const;
+  std::vector<LegalMove> getLegalMoves(const Position &from, const Board &b) const;
 
   // Returns a deep copy of this Piece
   virtual std::unique_ptr<Piece> clone() const = 0;

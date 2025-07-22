@@ -6,7 +6,6 @@ Bishop::Bishop(Colour colour) : Piece{colour, PieceType::Bishop} {}
 std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Board &b)
 {
     std::vector<LegalMove> mylegalmoves;
-    LegalMove m;
     Position towards;
 
     // Loop through all possible directions
@@ -25,13 +24,16 @@ std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Boa
                 while ((0 <= newrow && newrow < 8) &&
                        (0 <= newcol && newcol < 8))
                 {
+                    // Initialize legal move m
+                    LegalMove m;
+
                     // update the new row and new column to check
                     newrow = from.row + step * i;
                     newcol = from.col + step * j;
                     towards = Position{newrow, newcol};
 
                     // If there is no piece in destination
-                    if (b.getPiece(towards)->getType() == PieceType::Nothing)
+                    if (!b.getPiece(towards))
                     {
                         m.to = towards;
                         mylegalmoves.emplace_back(m);
@@ -63,6 +65,7 @@ std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Boa
     return mylegalmoves;
 }
 
-std::unique_ptr<Piece> Bishop::clone() const {
+std::unique_ptr<Piece> Bishop::clone() const
+{
     return std::make_unique<Bishop>(*this);
 }

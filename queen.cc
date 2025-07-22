@@ -3,10 +3,9 @@
 
 Queen::Queen(Colour colour) : Piece{colour, PieceType::Queen} {}
 
-std::vector<LegalMove> Queen::getLegalMovesImpl(const Position &from, const Board &b)
+std::vector<LegalMove> Queen::getLegalMovesImpl(const Position &from, const Board &b) const
 {
     std::vector<LegalMove> mylegalmoves;
-    LegalMove m;
     Position towards;
 
     for (int i = -1; i <= 1; ++i)
@@ -21,13 +20,16 @@ std::vector<LegalMove> Queen::getLegalMovesImpl(const Position &from, const Boar
             while ((0 <= newrow && newrow < 8) &&
                    (0 <= newcol && newcol < 8))
             {
+                // Initialize legal move m
+                LegalMove m;
+
                 // update the new row and new column to check
                 newrow = from.row + step * i;
                 newcol = from.col + step * j;
                 towards = Position{newrow, newcol};
 
                 // If there is no piece in destination
-                if (b.getPiece(towards)->getType() == PieceType::Nothing)
+                if (!b.getPiece(towards))
                 {
                     m.to = towards;
                     mylegalmoves.emplace_back(m);
@@ -56,6 +58,7 @@ std::vector<LegalMove> Queen::getLegalMovesImpl(const Position &from, const Boar
     return mylegalmoves;
 }
 
-std::unique_ptr<Piece> Queen::clone() const {
+std::unique_ptr<Piece> Queen::clone() const
+{
     return std::make_unique<Queen>(*this);
 }
