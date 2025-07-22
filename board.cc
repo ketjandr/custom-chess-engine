@@ -101,15 +101,11 @@ int Board::getMoveCounter() const
 // === Core Logic ===
 bool Board::isCheck(Colour c) const
 {
-    Cell *king;
+    Cell *king = kingWhite;
     // set the variable to obtain the king's position
     if (c == Colour::Black)
     {
         king = kingBlack;
-    }
-    else
-    {
-        king = kingWhite;
     }
 
     // loop through all cells in the board
@@ -140,8 +136,40 @@ bool Board::isCheck(Colour c) const
 }
 bool Board::isCheckmate(Colour c) const
 {
+    // create variable king to locate where the king is
+    Cell *king = kingWhite;
+    if (c == Colour::Black)
+    {
+        king = kingBlack;
+    }
+
+    // check if king is currently in check
+    if (!isCheck(c))
+    {
+        return false;
+    }
+
+    // looping through every possible legal move for king
+    std::vector<LegalMove> mylegalmoves = king->getPiece()->getLegalMoves(king->getPosition(), *this);
+    for (auto it = mylegalmoves.begin(); it != mylegalmoves.end(); ++it)
+    {
+        Board tempboard = *this;
+        Move m{king->getPosition(), (*it).to};
+        tempboard.applyMove(m);
+        if (!tempboard.isCheck(c))
+        {
+            return false;
+        }
+    }
+
+    // loop through every possible legal move for other pieces of colour c, to find a way that king can be non-checked
+
+    // return
+    return true;
 }
-bool Board::isStalemate(Colour c) const { /* ... */ }
+bool Board::isStalemate(Colour c) const
+{
+}
 
 void Board::applyMove(Move m)
 {
