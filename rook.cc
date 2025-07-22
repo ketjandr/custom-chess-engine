@@ -21,13 +21,13 @@ std::vector<LegalMove> Rook::getLegalMovesImpl(const Position &from, const Board
             {
                 int step = 1;
                 int newrow = from.row + step * i;
-                int newcol = from.row + step * j;
+                int newcol = from.col + step * j;
 
                 while (0 <= newrow < 8 && 0 <= newcol < 8)
                 {
                     // updates newrow and newcol and towards, every iteration
                     newrow = from.row + step * i;
-                    newcol = from.row + step * j;
+                    newcol = from.col + step * j;
                     towards = Position{newrow, newcol};
 
                     // check if canCastle
@@ -142,4 +142,8 @@ bool Rook::canCastle(Position from, Position to, const Board &b) const
 
     // If all conditions met
     return true;
+}
+
+std::unique_ptr<Piece> Rook::clone() const {
+    return std::make_unique<Rook>(*this);
 }

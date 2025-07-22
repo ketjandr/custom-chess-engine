@@ -62,3 +62,7 @@ std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Boa
     // return
     return mylegalmoves;
 }
+
+std::unique_ptr<Piece> Bishop::clone() const {
+    return std::make_unique<Bishop>(*this);
+}

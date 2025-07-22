@@ -9,6 +9,7 @@ class Bishop : public Piece
 
 public:
     Bishop(Colour colour);
+    std::unique_ptr<Piece> clone() const override;
 };
 
 #endif

@@ -55,3 +55,7 @@ std::vector<LegalMove> Queen::getLegalMovesImpl(const Position &from, const Boar
     }
     return mylegalmoves;
 }
+
+std::unique_ptr<Piece> Queen::clone() const {
+    return std::make_unique<Queen>(*this);
+}

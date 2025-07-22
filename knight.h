@@ -9,6 +9,7 @@ class Knight : public Piece
 
 public:
     Knight(Colour colour);
+    std::unique_ptr<Piece> clone() const override;
 };
 
 #endif

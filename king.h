@@ -10,6 +10,7 @@ class King : public Piece
 
 public:
     King(Colour colour);
+    std::unique_ptr<Piece> clone() const override;
 };
 
 #endif

@@ -10,6 +10,7 @@ class Rook : public Piece
 
 public:
     Rook(Colour colour);
+    std::unique_ptr<Piece> clone() const override;
 };
 
 #endif

@@ -9,6 +9,7 @@ class Queen : public Piece
 
 public:
     Queen(Colour colour);
+    std::unique_ptr<Piece> clone() const override;
 };
 
 #endif

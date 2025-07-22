@@ -135,3 +135,7 @@ bool King::canCastle(Position from, Position to, const Board &b) const
     // If all is true
     return true;
 }
+
+std::unique_ptr<Piece> King::clone() const {
+    return std::make_unique<King>(*this);
+}
