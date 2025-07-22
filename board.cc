@@ -140,11 +140,7 @@ bool Board::isCheck(Colour c) const
 bool Board::isCheckmate(Colour c) const
 {
     // create variable king to locate where the king is
-    Cell *king = kingWhite;
-    if (c == Colour::Black)
-    {
-        king = kingBlack;
-    }
+    Cell *king = (c == Colour::White) ? kingWhite : kingBlack;
 
     // check if king is currently in check
     if (!isCheck(c))
@@ -166,13 +162,27 @@ bool Board::isCheckmate(Colour c) const
     }
 
     // loop through every possible legal move for other pieces of colour c, to find a way that king can be non-checked
+    for (auto &row : cells) {
+        for (auto &cell : row) {
+            Piece *currPiece = cell.getPiece();
+            // If cell is empty or currPiece belongs to the opponent, continue
+            if (!currPiece || currPiece->getColour() != king->getPiece()->getColour())
+                continue;
+            
+            std::vector<LegalMove> legalMoves = currPiece->getLegalMoves(cell.getPosition(), *this);
+            // If there exists a legal move to do, then king isn't in checkmate
+            if (!legalMoves.empty())
+                return false;
+        }
+    }
 
     // return
     return true;
 }
+
 bool Board::isStalemate(Colour c) const
 {
-    
+
 }
 
 bool Board::applyMove(Move m)
