@@ -66,11 +66,17 @@ int main() {
         else if (cmd == "move" && hasGameStarted) {
             // Get current player
             shared_ptr<Player> currentPlayer = whoseMove == Colour::White ? whitePlayer : blackPlayer;
+
+            // Get their move
             Move m = currentPlayer->getMove(board);
-            board.applyMove(m); // TODO: how to check if its legal?
-           
-            // Switch turn
-            whoseMove = whoseMove == Colour::White ? Colour::Black : Colour::White;
+
+            // Apply the move, and check if it's legal
+            bool movedLegally = board.applyMove(m);
+            if (movedLegally) {
+                whoseMove = whoseMove == Colour::White ? Colour::Black : Colour::White; // Switch turns
+            } else {
+                cerr << "Invalid move: this move is illegal!" << endl;
+            }
         }
 
         else if (cmd == "resign" && hasGameStarted) {
