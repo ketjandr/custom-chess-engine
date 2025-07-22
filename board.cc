@@ -299,7 +299,7 @@ bool Board::applyMove(Move m)
         createPiece(m.promote_to, getPiece(m.from)->getColour(), m.to); // Create promoted piece
         removePiece(m.from); // Remove old pawn but don't store in capturedPieces array (because it's promoted)
     }
-
+    ++moveCounter;
     return true;
 }
 
