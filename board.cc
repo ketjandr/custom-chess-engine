@@ -492,6 +492,6 @@ void Board::resetToStandardSetup()
 // === Display Utilities ===
 std::ostream &operator<<(std::ostream &out, const Board &b)
 {
-    // Delegate to td->print or overload << on TextDisplay
+    if (b.td) out << *(b.td);
     return out;
 }
