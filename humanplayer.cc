@@ -12,7 +12,7 @@ Move HumanPlayer::getMove(const Board &b) {
 
     Position from{fromStr[1] - '0', fromStr[0]};
     Position to{toStr[1] - '0', toStr[0]};
-    PieceType promoteTo = PieceType::Nothing;
+    PieceType promoteTo = PieceType::Queen;
 
     if (cin.peek() != '\n') {
         cin >> promoStr;
