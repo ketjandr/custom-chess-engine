@@ -105,6 +105,129 @@ bool Board::isStalemate(Colour c) const { /* ... */ }
 
 void Board::applyMove(Move m)
 {
+    Cell &mycell = cells.at(m.from.row).at(m.from.col);
+    // check if mycell is not an empty cell
+    if (mycell.getPiece() == nullptr)
+    {
+        return;
+    }
+
+    // local variables
+    std::vector<LegalMove> mylegalmoves = mycell.getPiece()->getLegalMoves(m.from, *this);
+    Colour colour = mycell.getPiece()->getColour();
+
+    // loop through all the legal moves to find the matching destination
+    auto it = mylegalmoves.begin();
+    for (; it != mylegalmoves.end(); ++it)
+    {
+        if ((*it).to == m.to)
+        {
+            break;
+        }
+    }
+
+    // if matching destination does not exist
+    if (it == mylegalmoves.end())
+    {
+        return;
+    }
+
+    // handle activity capture
+    if ((*it).activity == Activity::Capture)
+    {
+        removePiece(m.to);
+        movePiece(m.from, m.to);
+    }
+
+    // handle activity Nothing
+    else if ((*it).activity == Activity::Nothing)
+    {
+        movePiece(m.from, m.to);
+    }
+
+    // handle activity Castling
+    else if ((*it).activity == Activity::Castling)
+    {
+        // move the intended piece
+        movePiece(m.from, m.to);
+
+        // handle if the moved piece is king
+        if (mycell.getPiece()->getType() == PieceType::King)
+        {
+            // if castle left
+            if (m.to.col < m.from.col)
+            {
+                movePiece({m.from.row, 0}, {m.from.row, 3});
+            }
+
+            // if castle right
+            else if (m.to.col > m.from.col)
+            {
+                movePiece({m.from.row, 7}, {m.from.row, 5});
+            }
+        }
+
+        // handle if the moved piece is rook
+        else if (mycell.getPiece()->getType() == PieceType::Rook)
+        {
+            // if castle left
+            if (m.from.col == 0)
+            {
+                movePiece({m.from.row, 4}, {m.from.row, 2});
+            }
+
+            // if castle right
+            else if (m.from.col == 7)
+            {
+                movePiece({m.from.row, 4}, {m.from.row, 6});
+            }
+        }
+    }
+
+    // handle activity En Passant
+    else if ((*it).activity == Activity::EnPassant)
+    {
+        // move the intended piece
+        movePiece(m.from, m.to);
+
+        // handle if colour is white
+        if (colour == Colour::White)
+        {
+            removePiece({m.to.row + 1, m.to.col});
+        }
+
+        // handle if colour is black
+        else
+        {
+            removePiece({m.to.row - 1, m.to.col});
+        }
+    }
+
+    // handle activity Promotion and Capture
+    else if ((*it).activity == Activity::Promotion || (*it).activity == Activity::CapturePromotion)
+    {
+        // if activity is capture and promotion
+        if ((*it).activity == Activity::CapturePromotion)
+        {
+            removePiece(m.to);
+        }
+
+        removePiece(m.from);
+        // if the promoted piece is one of the dead pieces
+        auto deadit = deadPieces.begin();
+        for (; deadit != deadPieces.end(); ++deadit)
+        {
+            if ((*deadit)->getColour() == colour && (*deadit)->getType() == m.promote_to)
+            {
+                setPiece(*deadit, m.to);
+                deadPieces.erase(deadit);
+                return;
+            }
+        }
+
+        // if the promoted piece is none of the dead pieces
+        createPiece(m.promote_to, colour, m.to);
+    }
 }
 
 // Places new piece onto Position pos
@@ -182,6 +305,7 @@ void Board::movePiece(Position from, Position to)
 Piece *Board::removePiece(Position pos)
 {
     Piece *removed = cells[pos.row][pos.col].getPiece();
+    deadPieces.emplace_back(removed);
     cells[pos.row][pos.col].clearPiece();
     return removed;
 }

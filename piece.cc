@@ -20,6 +20,6 @@ PieceType Piece::getType() const
 
 std::vector<LegalMove> Piece::getLegalMoves(const Position &from, const Board &b)
 {
-  // we should add more here
+  // Here, add the check that each move doesn't result in the king being checked
   return getLegalMovesImpl(from, b);
 }

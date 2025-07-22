@@ -18,6 +18,7 @@ class Board
     std::unique_ptr<TextDisplay> td;
     std::unique_ptr<GraphicsDisplay> gd;
     std::vector<std::unique_ptr<Piece>> activePieces;
+    std::vector<Piece *> deadPieces;
     int moveCounter;
 
 public:
@@ -35,10 +36,10 @@ public:
     bool isStalemate(Colour c) const;
 
     void applyMove(Move m);
-    void createPiece(PieceType pieceType, Colour c, Position pos);  // add new piece
-    void setPiece(Piece *piece, Position pos); // set an existing Piece to a Cell
+    void createPiece(PieceType pieceType, Colour c, Position pos); // add new piece
+    void setPiece(Piece *piece, Position pos);                     // set an existing Piece to a Cell
     void movePiece(Position from, Position to);
-    Piece* removePiece(Position pos);
+    Piece *removePiece(Position pos);
     Piece *getPiece(Position pos) const;
     void clearBoard();
     bool isValidSetup() const;
