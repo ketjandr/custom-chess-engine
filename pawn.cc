@@ -1,4 +1,5 @@
 #include "pawn.h"
+#include <cstdlib>
 #include <stdlib.h>
 
 Pawn::Pawn(Colour colour) : Piece{colour, PieceType::Pawn} {}
@@ -6,6 +7,11 @@ Pawn::Pawn(Colour colour) : Piece{colour, PieceType::Pawn} {}
 int Pawn::getTwoStep_MoveCounter() const
 {
     return TwoStep_MoveCounter;
+}
+
+void Pawn::setTwoStep_MoveCounter(int movecounter)
+{
+    TwoStep_MoveCounter = movecounter;
 }
 
 std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board &b) const
@@ -48,61 +54,68 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move diagonally left
-        towards = Position{from.row + 1, from.col - 1};
-
-        // (Case: normal)
-        if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
+        if (from.col > 0) // make sure pawn isn't on the left edge
         {
-            LegalMove m;
-            m.to = towards;
-            // check if can promote
-            if (canPromote(towards))
-            {
-                m.activity = Activity::CapturePromotion;
-            }
-            else
-            {
-                m.activity = Activity::Capture;
-            }
-            mylegalmoves.emplace_back(m);
-        }
+            // Initialize towards
+            towards = Position{from.row + 1, from.col - 1};
 
-        // (Case: En Passant)
-        else if (canEnPassant(from, towards, b))
-        {
-            LegalMove m;
-            m.to = towards;
-            m.activity = Activity::EnPassant;
-            mylegalmoves.emplace_back(m);
+            // (Case: normal)
+            if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
+            {
+                LegalMove m;
+                m.to = towards;
+                // check if can promote
+                if (canPromote(towards))
+                {
+                    m.activity = Activity::CapturePromotion;
+                }
+                else
+                {
+                    m.activity = Activity::Capture;
+                }
+                mylegalmoves.emplace_back(m);
+            }
+
+            // (Case: En Passant)
+            else if (canEnPassant(from, towards, b))
+            {
+                LegalMove m;
+                m.to = towards;
+                m.activity = Activity::EnPassant;
+                mylegalmoves.emplace_back(m);
+            }
         }
 
         // move diagonally right
-        towards = Position{from.row + 1, from.col + 1};
-
-        // (Case: normal)
-        if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
+        if (from.col < 7)
         {
-            LegalMove m;
-            m.to = towards;
-            // check if can promote
-            if (canPromote(towards))
-            {
-                m.activity = Activity::CapturePromotion;
-            }
-            else
-            {
-                m.activity = Activity::Capture;
-            }
-            mylegalmoves.emplace_back(m);
-        }
+            towards = Position{from.row + 1, from.col + 1};
 
-        // (Case: En Passant)
-        else if (canEnPassant(from, towards, b))
-        {
-            LegalMove m;
-            m.to = towards;
-            m.activity = Activity::EnPassant;
-            mylegalmoves.emplace_back(m);
+            // (Case: normal)
+            if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
+            {
+                LegalMove m;
+                m.to = towards;
+                // check if can promote
+                if (canPromote(towards))
+                {
+                    m.activity = Activity::CapturePromotion;
+                }
+                else
+                {
+                    m.activity = Activity::Capture;
+                }
+                mylegalmoves.emplace_back(m);
+            }
+
+            // (Case: En Passant)
+            else if (canEnPassant(from, towards, b))
+            {
+                LegalMove m;
+                m.to = towards;
+                m.activity = Activity::EnPassant;
+                mylegalmoves.emplace_back(m);
+            }
         }
     }
 
@@ -141,61 +154,67 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move diagonally left
-        towards = Position{from.row - 1, from.col - 1};
-
-        // (Case: normal)
-        if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
+        if (from.col > 0)
         {
-            LegalMove m;
-            m.to = towards;
-            // check if can promote
-            if (canPromote(towards))
-            {
-                m.activity = Activity::CapturePromotion;
-            }
-            else
-            {
-                m.activity = Activity::Capture;
-            }
-            mylegalmoves.emplace_back(m);
-        }
+            towards = Position{from.row - 1, from.col - 1};
 
-        // (Case: En Passant)
-        else if (canEnPassant(from, towards, b))
-        {
-            LegalMove m;
-            m.to = towards;
-            m.activity = Activity::EnPassant;
-            mylegalmoves.emplace_back(m);
+            // (Case: normal)
+            if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
+            {
+                LegalMove m;
+                m.to = towards;
+                // check if can promote
+                if (canPromote(towards))
+                {
+                    m.activity = Activity::CapturePromotion;
+                }
+                else
+                {
+                    m.activity = Activity::Capture;
+                }
+                mylegalmoves.emplace_back(m);
+            }
+
+            // (Case: En Passant)
+            else if (canEnPassant(from, towards, b))
+            {
+                LegalMove m;
+                m.to = towards;
+                m.activity = Activity::EnPassant;
+                mylegalmoves.emplace_back(m);
+            }
         }
 
         // move diagonally right
-        towards = Position{from.row - 1, from.col + 1};
-
-        // (Case: normal)
-        if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
+        if (from.col < 7)
         {
-            LegalMove m;
-            m.to = towards;
-            // check if can promote
-            if (canPromote(towards))
-            {
-                m.activity = Activity::CapturePromotion;
-            }
-            else
-            {
-                m.activity = Activity::Capture;
-            }
-            mylegalmoves.emplace_back(m);
-        }
+            towards = Position{from.row - 1, from.col + 1};
 
-        // (Case: En Passant)
-        else if (canEnPassant(from, towards, b))
-        {
-            LegalMove m;
-            m.to = towards;
-            m.activity = Activity::EnPassant;
-            mylegalmoves.emplace_back(m);
+            // (Case: normal)
+            if (b.getPiece(towards) && b.getPiece(towards)->getColour() == opposeColour(colour))
+            {
+                LegalMove m;
+                m.to = towards;
+                // check if can promote
+                if (canPromote(towards))
+                {
+                    m.activity = Activity::CapturePromotion;
+                }
+                else
+                {
+                    m.activity = Activity::Capture;
+                }
+                mylegalmoves.emplace_back(m);
+            }
+
+            // (Case: En Passant)
+            else if (canEnPassant(from, towards, b))
+            {
+                LegalMove m;
+                m.to = towards;
+                m.activity = Activity::EnPassant;
+                mylegalmoves.emplace_back(m);
+            }
         }
     }
 

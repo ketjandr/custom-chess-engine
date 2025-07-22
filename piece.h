@@ -22,6 +22,7 @@ public:
   Colour getColour() const;
   PieceType getType() const;
   int getMoveCounter() const;
+  void incrementMoveCounter();
   std::vector<LegalMove> getLegalMoves(const Position &from, const Board &b) const;
 
   // Returns a deep copy of this Piece

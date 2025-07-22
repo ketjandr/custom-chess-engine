@@ -14,6 +14,7 @@ public:
     Pawn(Colour colour);
     std::unique_ptr<Piece> clone() const override;
     int getTwoStep_MoveCounter() const;
+    void setTwoStep_MoveCounter(int movecounter);
 };
 
 #endif

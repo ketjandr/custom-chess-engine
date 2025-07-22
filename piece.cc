@@ -9,6 +9,11 @@ int Piece::getMoveCounter() const
   return moveCounter;
 }
 
+void Piece::incrementMoveCounter()
+{
+  ++moveCounter;
+}
+
 Colour Piece::getColour() const
 {
   return colour;

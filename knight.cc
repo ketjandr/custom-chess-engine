@@ -1,4 +1,5 @@
 #include "knight.h"
+#include <cstdlib>
 #include <stdlib.h>
 
 Knight::Knight(Colour colour) : Piece{colour, PieceType::Knight} {}
@@ -9,7 +10,6 @@ std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Boa
     Position towards;
 
     // loop through all possible cells for knight
-    // TO DO: check if there is a piece blocking
     for (int i = -2; i <= 2; ++i)
     {
         for (int j = -2; j <= 2; ++j)
@@ -17,8 +17,8 @@ std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Boa
             int newrow = from.row + i;
             int newcol = from.col + j;
             if (std::abs(i * j) == 2 &&
-                0 <= newrow < 8 &&
-                0 <= newcol < 8)
+                0 <= newrow && newrow < 8 &&
+                0 <= newcol && newcol < 8)
             {
                 LegalMove m;
                 towards = Position{newrow, newcol};
@@ -27,8 +27,7 @@ std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Boa
                     m.to = towards;
                     mylegalmoves.emplace_back(m);
                 }
-                else if (b.getPiece(towards) &&
-                         b.getPiece(towards)->getColour() == opposeColour(colour))
+                else if (b.getPiece(towards)->getColour() == opposeColour(colour))
                 {
                     m.to = towards;
                     m.activity = Activity::Capture;

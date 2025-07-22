@@ -146,13 +146,15 @@ bool Board::isCheckmate(Colour c) const
     }
 
     // Check if there exists a legal move
-    for (auto &row : cells) {
-        for (auto &cell : row) {
+    for (auto &row : cells)
+    {
+        for (auto &cell : row)
+        {
             Piece *currPiece = cell.getPiece();
             // If cell is empty or currPiece belongs to the opponent, continue
             if (!currPiece || currPiece->getColour() != c)
                 continue;
-            
+
             std::vector<LegalMove> legalMoves = currPiece->getLegalMoves(cell.getPosition(), *this);
             // If there exists a legal move to do, then king isn't in checkmate
             if (!legalMoves.empty())
@@ -173,13 +175,15 @@ bool Board::isStalemate(Colour c) const
     }
 
     // Check if there exists a legal move
-    for (auto &row : cells) {
-        for (auto &cell : row) {
+    for (auto &row : cells)
+    {
+        for (auto &cell : row)
+        {
             Piece *currPiece = cell.getPiece();
             // If cell is empty or currPiece belongs to the opponent, continue
             if (!currPiece || currPiece->getColour() != c)
                 continue;
-            
+
             std::vector<LegalMove> legalMoves = currPiece->getLegalMoves(cell.getPosition(), *this);
             // If there exists a legal move to do, then king isn't in stalemate
             if (!legalMoves.empty())
@@ -224,7 +228,8 @@ bool Board::applyMove(Move m)
     if ((*it).activity == Activity::Capture)
     {
         Piece *capturedPiece = removePiece(m.to);
-        if (capturedPiece) {
+        if (capturedPiece)
+        {
             if (capturedPiece->getColour() == Colour::White)
                 capturedWhitePieces.emplace_back(capturedPiece);
             else
@@ -270,14 +275,16 @@ bool Board::applyMove(Move m)
         if (colour == Colour::White)
         {
             Piece *capturedPiece = removePiece({m.to.row + 1, m.to.col});
-            if (capturedPiece) capturedBlackPieces.emplace_back(capturedPiece);
+            if (capturedPiece)
+                capturedBlackPieces.emplace_back(capturedPiece);
         }
 
         // handle if colour is black
         else
         {
             Piece *capturedPiece = removePiece({m.to.row - 1, m.to.col});
-            if (capturedPiece) capturedWhitePieces.emplace_back(capturedPiece);
+            if (capturedPiece)
+                capturedWhitePieces.emplace_back(capturedPiece);
         }
     }
 
@@ -288,7 +295,8 @@ bool Board::applyMove(Move m)
         if ((*it).activity == Activity::CapturePromotion)
         {
             Piece *capturedPiece = removePiece(m.to);
-            if (capturedPiece) {
+            if (capturedPiece)
+            {
                 if (capturedPiece->getColour() == Colour::White)
                     capturedWhitePieces.emplace_back(capturedPiece);
                 else
@@ -297,7 +305,7 @@ bool Board::applyMove(Move m)
         }
 
         createPiece(m.promote_to, getPiece(m.from)->getColour(), m.to); // Create promoted piece
-        removePiece(m.from); // Remove old pawn but don't store in capturedPieces array (because it's promoted)
+        removePiece(m.from);                                            // Remove old pawn but don't store in capturedPieces array (because it's promoted)
     }
     ++moveCounter;
     return true;
@@ -368,8 +376,24 @@ void Board::setPiece(Piece *piece, Position pos)
 void Board::movePiece(Position from, Position to)
 {
     Piece *movingPiece = getPiece(from);
+
+    // if moving piece is empty
     if (!movingPiece)
         return;
+
+    // updating the moveCounter for that piece
+    movingPiece->incrementMoveCounter();
+
+    // updating TwoStep_MoveCounter for that piece if it is a pawn
+    if (movingPiece->getType() == PieceType::Pawn &&
+        movingPiece->getMoveCounter() == 1 &&
+        std::abs(from.row - to.row) == 2)
+    {
+        Pawn *p = dynamic_cast<Pawn *>(movingPiece);
+        p->setTwoStep_MoveCounter(moveCounter + 1);
+    }
+
+    // Moving the Piece
     removePiece(from);
     setPiece(movingPiece, to);
 }
@@ -462,6 +486,7 @@ void Board::resetToStandardSetup()
 // === Display Utilities ===
 std::ostream &operator<<(std::ostream &out, const Board &b)
 {
-    if (b.td) out << *(b.td);
+    if (b.td)
+        out << *(b.td);
     return out;
 }

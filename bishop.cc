@@ -1,4 +1,5 @@
 #include "bishop.h"
+#include <cstdlib>
 #include <stdlib.h>
 
 Bishop::Bishop(Colour colour) : Piece{colour, PieceType::Bishop} {}

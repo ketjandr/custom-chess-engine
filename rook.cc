@@ -1,5 +1,6 @@
 #include "rook.h"
 #include <stdlib.h>
+#include <cstdlib>
 #include <algorithm>
 
 Rook::Rook(Colour colour) : Piece{colour, PieceType::Rook} {}
@@ -22,7 +23,8 @@ std::vector<LegalMove> Rook::getLegalMovesImpl(const Position &from, const Board
                 int newrow = from.row + step * i;
                 int newcol = from.col + step * j;
 
-                while (0 <= newrow < 8 && 0 <= newcol < 8)
+                while (0 <= newrow && newrow < 8 &&
+                       0 <= newcol && newcol < 8)
                 {
                     // Initialize legal move m
                     LegalMove m;
