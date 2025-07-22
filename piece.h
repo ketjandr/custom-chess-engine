@@ -2,6 +2,7 @@
 #define __PIECE_H__
 
 #include <vector>
+#include <memory>
 #include "chessutils.h"
 
 class Board; // forward declaration
