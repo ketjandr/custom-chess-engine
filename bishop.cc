@@ -3,7 +3,7 @@
 
 Bishop::Bishop(Colour colour) : Piece{colour, PieceType::Bishop} {}
 
-std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Board &b)
+std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Board &b) const
 {
     std::vector<LegalMove> mylegalmoves;
     Position towards;
