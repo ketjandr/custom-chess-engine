@@ -195,6 +195,14 @@ void Board::setPiece(Piece *piece, Position pos) {
     }
 }
 
+// Moves a piece from a Position from to Position to
+void Board::movePiece(Position from, Position to) {
+    Piece *movingPiece = getPiece(from);
+    if (!movingPiece) return;
+    removePiece(from);
+    setPiece(movingPiece, to);
+}
+
 Piece* Board::removePiece(Position pos) {
     Piece *removed = cells[pos.row][pos.col].getPiece();
     cells[pos.row][pos.col].clearPiece();
