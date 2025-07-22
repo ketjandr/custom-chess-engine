@@ -113,14 +113,16 @@ bool Board::isCheck(Colour c) const
     {
         for (auto colit = (*rowit).begin(); colit != (*rowit).end(); ++colit)
         {
-            // make sure cell not empty
-            if ((*colit).getPiece() == nullptr)
+            Piece *currPiece = (*colit).getPiece();
+
+            // make sure cell not empty and ignore friendly pieces
+            if (currPiece == nullptr || currPiece->getColour() == c)
             {
                 continue;
             }
 
             // if cell not empty
-            std::vector<LegalMove> mylegalmoves = (*colit).getPiece()->getLegalMoves((*colit).getPosition(), *this);
+            std::vector<LegalMove> mylegalmoves = currPiece->getLegalMoves((*colit).getPosition(), *this);
             for (auto it = mylegalmoves.begin(); it != mylegalmoves.end(); ++it)
             {
                 if (((*it).activity == Activity::Capture || (*it).activity == Activity::CapturePromotion) &&
@@ -134,6 +136,7 @@ bool Board::isCheck(Colour c) const
 
     return false;
 }
+
 bool Board::isCheckmate(Colour c) const
 {
     // create variable king to locate where the king is
@@ -169,15 +172,16 @@ bool Board::isCheckmate(Colour c) const
 }
 bool Board::isStalemate(Colour c) const
 {
+    
 }
 
-void Board::applyMove(Move m)
+bool Board::applyMove(Move m)
 {
     Cell &mycell = cells.at(m.from.row).at(m.from.col);
     // check if mycell is not an empty cell
     if (mycell.getPiece() == nullptr)
     {
-        return;
+        return false;
     }
 
     // local variables
@@ -197,7 +201,7 @@ void Board::applyMove(Move m)
     // if matching destination does not exist
     if (it == mylegalmoves.end())
     {
-        return;
+        return false;
     }
 
     // handle activity capture
@@ -296,6 +300,8 @@ void Board::applyMove(Move m)
         // if the promoted piece is none of the dead pieces
         createPiece(m.promote_to, colour, m.to);
     }
+
+    return true;
 }
 
 // Places new piece onto Position pos

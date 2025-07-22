@@ -35,7 +35,7 @@ public:
     bool isCheckmate(Colour c) const;
     bool isStalemate(Colour c) const;
 
-    void applyMove(Move m);
+    bool applyMove(Move m);
     void createPiece(PieceType pieceType, Colour c, Position pos); // add new piece
     void setPiece(Piece *piece, Position pos);                     // set an existing Piece to a Cell
     void movePiece(Position from, Position to);
