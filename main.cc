@@ -125,6 +125,7 @@ int main() {
                         whoseMove = (colourStr == "white") ? Colour::White : Colour::Black;
                     } else if (subCmd == "standard") {
                         board.resetToStandardSetup();
+                        cout << board;
                     } else {
                         cerr << "Unknown setup command: " << subCmd << endl;
                     }
