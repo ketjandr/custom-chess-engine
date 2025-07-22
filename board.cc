@@ -193,6 +193,12 @@ bool Board::isStalemate(Colour c) const
 
 bool Board::applyMove(Move m)
 {
+    // Defensive bounds check
+    if (m.from.row < 0 || m.from.row >= GRID_LENGTH || m.from.col < 0 || m.from.col >= GRID_LENGTH ||
+        m.to.row < 0 || m.to.row >= GRID_LENGTH || m.to.col < 0 || m.to.col >= GRID_LENGTH) {
+        return false;
+    }
+    
     Cell &mycell = cells.at(m.from.row).at(m.from.col);
     // check if mycell is not an empty cell
     if (mycell.getPiece() == nullptr)
