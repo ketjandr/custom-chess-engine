@@ -223,7 +223,13 @@ bool Board::applyMove(Move m)
     // handle activity capture
     if ((*it).activity == Activity::Capture)
     {
-        removePiece(m.to);
+        Piece *capturedPiece = removePiece(m.to);
+        if (capturedPiece) {
+            if (capturedPiece->getColour() == Colour::White)
+                capturedWhitePieces.emplace_back(capturedPiece);
+            else
+                capturedBlackPieces.emplace_back(capturedPiece);
+        }
         movePiece(m.from, m.to);
     }
 
@@ -239,36 +245,18 @@ bool Board::applyMove(Move m)
         // move the intended piece
         movePiece(m.from, m.to);
 
-        // handle if the moved piece is king
-        if (mycell.getPiece()->getType() == PieceType::King)
+        // if castle left
+        if (m.to.col < m.from.col)
         {
-            // if castle left
-            if (m.to.col < m.from.col)
-            {
-                movePiece({m.from.row, 0}, {m.from.row, 3});
-            }
-
-            // if castle right
-            else if (m.to.col > m.from.col)
-            {
-                movePiece({m.from.row, 7}, {m.from.row, 5});
-            }
+            // Move the rook to the appropriate square (long castles)
+            movePiece({m.from.row, 0}, {m.from.row, 3});
         }
 
-        // handle if the moved piece is rook
-        else if (mycell.getPiece()->getType() == PieceType::Rook)
+        // if castle right
+        else if (m.to.col > m.from.col)
         {
-            // if castle left
-            if (m.from.col == 0)
-            {
-                movePiece({m.from.row, 4}, {m.from.row, 2});
-            }
-
-            // if castle right
-            else if (m.from.col == 7)
-            {
-                movePiece({m.from.row, 4}, {m.from.row, 6});
-            }
+            // Move the rook to the appropriate square (short castles)
+            movePiece({m.from.row, 7}, {m.from.row, 5});
         }
     }
 
@@ -281,13 +269,15 @@ bool Board::applyMove(Move m)
         // handle if colour is white
         if (colour == Colour::White)
         {
-            removePiece({m.to.row + 1, m.to.col});
+            Piece *capturedPiece = removePiece({m.to.row + 1, m.to.col});
+            if (capturedPiece) capturedBlackPieces.emplace_back(capturedPiece);
         }
 
         // handle if colour is black
         else
         {
-            removePiece({m.to.row - 1, m.to.col});
+            Piece *capturedPiece = removePiece({m.to.row - 1, m.to.col});
+            if (capturedPiece) capturedWhitePieces.emplace_back(capturedPiece);
         }
     }
 
@@ -297,24 +287,17 @@ bool Board::applyMove(Move m)
         // if activity is capture and promotion
         if ((*it).activity == Activity::CapturePromotion)
         {
-            removePiece(m.to);
-        }
-
-        removePiece(m.from);
-        // if the promoted piece is one of the dead pieces
-        auto deadit = deadPieces.begin();
-        for (; deadit != deadPieces.end(); ++deadit)
-        {
-            if ((*deadit)->getColour() == colour && (*deadit)->getType() == m.promote_to)
-            {
-                setPiece(*deadit, m.to);
-                deadPieces.erase(deadit);
-                return;
+            Piece *capturedPiece = removePiece(m.to);
+            if (capturedPiece) {
+                if (capturedPiece->getColour() == Colour::White)
+                    capturedWhitePieces.emplace_back(capturedPiece);
+                else
+                    capturedBlackPieces.emplace_back(capturedPiece);
             }
         }
 
-        // if the promoted piece is none of the dead pieces
-        createPiece(m.promote_to, colour, m.to);
+        createPiece(m.promote_to, getPiece(m.from)->getColour(), m.to); // Create promoted piece
+        removePiece(m.from); // Remove old pawn but don't store in capturedPieces array (because it's promoted)
     }
 
     return true;
@@ -390,25 +373,11 @@ void Board::movePiece(Position from, Position to)
         return;
     removePiece(from);
     setPiece(movingPiece, to);
-
-    // update king's position
-    // (case 1: white king)
-    if (movingPiece->getColour() == Colour::White)
-    {
-        kingWhite = &(cells.at(to.row).at(to.col));
-    }
-
-    // (case 2: black king)
-    else
-    {
-        kingBlack = &(cells.at(to.row).at(to.col));
-    }
 }
 
 Piece *Board::removePiece(Position pos)
 {
     Piece *removed = cells[pos.row][pos.col].getPiece();
-    deadPieces.emplace_back(removed);
     cells[pos.row][pos.col].clearPiece();
     return removed;
 }
@@ -428,6 +397,8 @@ void Board::clearBoard()
         }
     }
     activePieces.clear();
+    capturedWhitePieces.clear();
+    capturedBlackPieces.clear();
     kingWhite = nullptr;
     kingBlack = nullptr;
 }
