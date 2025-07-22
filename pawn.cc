@@ -3,40 +3,60 @@
 
 Pawn::Pawn(Colour colour) : Piece{colour, PieceType::Pawn} {}
 
-std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board &b) // HAS NOT ACCOUNT FOR OUT OF BOUNDS
+std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board &b)
 {
     std::vector<LegalMove> mylegalmoves;
     Position towards;
     LegalMove m;
 
-    // -- if colour is white --
-    if (b.getPiece(from)->getColour() == Colour::White)
+    // -- if colour is black --
+    if (b.getPiece(from)->getColour() == Colour::Black)
     {
+        // check if pawn is at the edge
+        if (from.row == 7)
+        {
+            return mylegalmoves;
+        }
+
         // move one step forward
         towards = Position{from.row + 1, from.col};
         if (b.getPiece(towards)->getType() == PieceType::Nothing)
         {
             m.to = towards;
+            // check if pawn is going towards the edge
+            if (canPromote(towards))
+            {
+                m.activity = Activity::Promotion;
+            }
             mylegalmoves.emplace_back(m);
         }
 
         // move two steps forward
-        // TODO: make sure no piece is blocking when moving 2 steps
         towards = Position{from.row + 2, from.col};
-        if (movecounter == 0 && b.getPiece(towards)->getType() == PieceType::Nothing)
+        if (moveCounter == 0 &&
+            b.getPiece({from.row + 1, from.col})->getType() == PieceType::Nothing &&
+            b.getPiece(towards)->getType() == PieceType::Nothing)
         {
             m.to = towards;
             mylegalmoves.emplace_back(m);
         }
 
         // move diagonally left
-        char move_col_left = from.col - 1;
-        towards = Position{from.row + 1, move_col_left};
+        towards = Position{from.row + 1, from.col - 1};
 
         // (Case: normal)
         if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
             m.to = towards;
+            // check if can promote
+            if (canPromote(towards))
+            {
+                m.activity = Activity::CapturePromotion;
+            }
+            else
+            {
+                m.activity = Activity::Capture;
+            }
             mylegalmoves.emplace_back(m);
         }
 
@@ -49,13 +69,21 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move diagonally right
-        char move_col_right = from.col + 1;
-        towards = Position{from.row + 1, move_col_right};
+        towards = Position{from.row + 1, from.col + 1};
 
         // (Case: normal)
         if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
             m.to = towards;
+            // check if can promote
+            if (canPromote(towards))
+            {
+                m.activity = Activity::CapturePromotion;
+            }
+            else
+            {
+                m.activity = Activity::Capture;
+            }
             mylegalmoves.emplace_back(m);
         }
 
@@ -68,34 +96,54 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
     }
 
-    // -- if colour is black --
+    // -- if colour is white --
     else
     {
+        // check if pawn is at the edge
+        if (from.row == 0)
+        {
+            return mylegalmoves;
+        }
+
         // move one step forward
         towards = Position{from.row - 1, from.col};
         if (b.getPiece(towards)->getType() == PieceType::Nothing)
         {
             m.to = towards;
+            // check if pawn is going towards the edge
+            if (canPromote(towards))
+            {
+                m.activity = Activity::Promotion;
+            }
             mylegalmoves.emplace_back(m);
         }
 
-        // move two steps forward 
-        // TODO: make sure no piece is blocking when moving 2 steps
+        // move two steps forward
         towards = Position{from.row - 2, from.col};
-        if (movecounter == 0 && b.getPiece(towards)->getType() == PieceType::Nothing)
+        if (moveCounter == 0 &&
+            b.getPiece({from.row - 1, from.col})->getType() == PieceType::Nothing &&
+            b.getPiece(towards)->getType() == PieceType::Nothing)
         {
             m.to = towards;
             mylegalmoves.emplace_back(m);
         }
 
         // move diagonally left
-        char move_col_left = from.col - 1;
-        towards = Position{from.row - 1, move_col_left};
+        towards = Position{from.row - 1, from.col - 1};
 
         // (Case: normal)
         if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
             m.to = towards;
+            // check if can promote
+            if (canPromote(towards))
+            {
+                m.activity = Activity::CapturePromotion;
+            }
+            else
+            {
+                m.activity = Activity::Capture;
+            }
             mylegalmoves.emplace_back(m);
         }
 
@@ -108,13 +156,21 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move diagonally right
-        char move_col_right = from.col + 1;
-        towards = Position{from.row - 1, move_col_right};
+        towards = Position{from.row - 1, from.col + 1};
 
         // (Case: normal)
         if (b.getPiece(towards)->getType() != PieceType::Nothing && b.getPiece(towards)->getColour() == opposeColour(colour))
         {
             m.to = towards;
+            // check if can promote
+            if (canPromote(towards))
+            {
+                m.activity = Activity::CapturePromotion;
+            }
+            else
+            {
+                m.activity = Activity::Capture;
+            }
             mylegalmoves.emplace_back(m);
         }
 
@@ -130,7 +186,7 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
     return mylegalmoves;
 }
 
-bool Pawn::canEnPassant(Position from, Position to, const Board &b) const // HAS NOT ACCOUNT FOR OUT OF BOUNDS
+bool Pawn::canEnPassant(Position from, Position to, const Board &b) const
 {
     // check if from and to are diagonal
     if (std::abs(from.row - to.row) != 1 || std::abs(from.col - to.col) != 1)
@@ -139,7 +195,7 @@ bool Pawn::canEnPassant(Position from, Position to, const Board &b) const // HAS
     }
 
     int adjacent_direction = from.col - to.col;
-    char adjacent;
+    int adjacent;
 
     // direction to the right
     if (adjacent_direction == -1)
@@ -161,19 +217,21 @@ bool Pawn::canEnPassant(Position from, Position to, const Board &b) const // HAS
     {
         return true;
     }
+
+    // Otherwise
     return false;
 }
 
 bool Pawn::canPromote(Position pos) const
 {
     // if colour is white
-    if (colour == Colour::White && pos.row == 7)
+    if (colour == Colour::White && pos.row == 0)
     {
         return true;
     }
 
     // if colour is black
-    else if (colour == Colour::Black && pos.row == 0)
+    else if (colour == Colour::Black && pos.row == 7)
     {
         return true;
     }

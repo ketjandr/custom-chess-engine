@@ -5,7 +5,7 @@ Piece::Piece(Colour colour, PieceType type)
 
 int Piece::getMoveCounter()
 {
-  return movecounter;
+  return moveCounter;
 }
 
 Colour Piece::getColour() const

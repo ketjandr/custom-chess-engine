@@ -9,7 +9,7 @@ class Board; // forward declaration
 class Piece
 {
 protected:
-  int movecounter = 0; // NEW
+  int moveCounter = 0; // NEW
   Colour colour;
   PieceType type;
 
@@ -23,7 +23,7 @@ public:
   PieceType getType() const;
   int getMoveCounter();
   std::vector<LegalMove> getLegalMoves(const Position &from, const Board &b);
-  
+
   // Returns a deep copy of this Piece
   virtual std::unique_ptr<Piece> clone() const = 0;
 };

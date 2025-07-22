@@ -3,7 +3,7 @@
 
 Knight::Knight(Colour colour) : Piece{colour, PieceType::Knight} {}
 
-std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Board &b) // HAS NOT ACCOUNT FOR OUT OF BOUNDS
+std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Board &b)
 {
     std::vector<LegalMove> mylegalmoves;
     LegalMove m;
@@ -15,17 +15,29 @@ std::vector<LegalMove> Knight::getLegalMovesImpl(const Position &from, const Boa
     {
         for (int j = -2; j <= 2; ++j)
         {
-            if (std::abs(i * j) == 2)
+            int newrow = from.row + i;
+            int newcol = from.col + j;
+            if (std::abs(i * j) == 2 &&
+                0 <= newrow < 8 &&
+                0 <= newcol < 8)
             {
-                char col = from.col + j;
-                towards = Position{from.row + i, col};
+                towards = Position{newrow, newcol};
                 if (b.getPiece(towards)->getType() == PieceType::Nothing)
                 {
                     m.to = towards;
                     mylegalmoves.emplace_back(m);
                 }
+                else if (b.getPiece(towards)->getType() != PieceType::Nothing &&
+                         b.getPiece(towards)->getColour() == opposeColour(colour))
+                {
+                    m.to = towards;
+                    m.activity = Activity::Capture;
+                    mylegalmoves.emplace_back(m);
+                }
             }
         }
     }
+
+    // return
     return mylegalmoves;
 }

@@ -19,11 +19,11 @@ std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Boa
             {
                 int step = 1; // how many cells to go in that direction
                 int newrow = from.row + step * i;
-                char newcol = from.col + step * j;
+                int newcol = from.col + step * j;
 
                 // loop through all possible cell destinations in that direction
                 while ((0 <= newrow && newrow < 8) &&
-                       ('a' <= newcol && newcol <= 'h'))
+                       (0 <= newcol && newcol < 8))
                 {
                     // update the new row and new column to check
                     newrow = from.row + step * i;
@@ -41,6 +41,7 @@ std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Boa
                     else if (b.getPiece(towards)->getColour() == opposeColour(colour))
                     {
                         m.to = towards;
+                        m.activity = Activity::Capture;
                         mylegalmoves.emplace_back(m);
                         break;
                     }
@@ -57,5 +58,7 @@ std::vector<LegalMove> Bishop::getLegalMovesImpl(const Position &from, const Boa
             }
         }
     }
+
+    // return
     return mylegalmoves;
 }

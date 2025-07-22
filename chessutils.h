@@ -39,6 +39,7 @@ enum class Activity
     EnPassant,
     Castling,
     Promotion,
+    CapturePromotion,
     Capture,
     Nothing
 };
@@ -46,7 +47,7 @@ enum class Activity
 // === Structs ===
 struct Position
 {
-    int row;  // rows are 0-7
+    int row; // rows are 0-7
     int col; // cols are 0-7
 
     // Comparison operator

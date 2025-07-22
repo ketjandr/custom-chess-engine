@@ -1,5 +1,6 @@
 #ifndef __BISHOP_H__
 #define __BISHOP_H__
+#include "board.h"
 #include "piece.h"
 
 class Bishop : public Piece
