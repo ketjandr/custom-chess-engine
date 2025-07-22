@@ -5,6 +5,9 @@
 #include "chessutils.h"
 #include "humanplayer.h"
 #include "compplayer.h"
+#include "level1.h"
+#include "level2.h"
+#include "level3.h"
 
 using namespace std;
 
@@ -14,8 +17,15 @@ int main() {
     Colour whoseMove = Colour::White;  // White starts in chess
     bool hasGameStarted = false;
 
+    // Players
     shared_ptr<Player> whitePlayer;
     shared_ptr<Player> blackPlayer;
+
+    // Scores
+    double whiteScore = 0;
+    double blackScore = 0;
+
+    board.resetToStandardSetup();
 
     while (cin >> cmd) {
         if (cin.fail()) break;
@@ -72,8 +82,30 @@ int main() {
 
             // Apply the move, and check if it's legal
             bool movedLegally = board.applyMove(m);
+
             if (movedLegally) {
                 whoseMove = whoseMove == Colour::White ? Colour::Black : Colour::White; // Switch turns
+                cout << board;
+                // Checkmate
+                if (board.isCheckmate(whoseMove)) {
+                    cout << "Checkmate! "
+                        << (whoseMove == Colour::White ? "Black" : "White") << " wins!" << endl;
+                    if (whoseMove == Colour::White) blackScore += 1;
+                    else whiteScore += 1;
+                    hasGameStarted = false;
+                }
+                // Stalemate
+                else if (board.isStalemate(whoseMove)) {
+                    cout << "Stalemate!" << endl;
+                    whiteScore += 0.5;
+                    blackScore += 0.5;
+                    hasGameStarted = false;
+                }
+                // Check
+                else if (board.isCheck(whoseMove)) {
+                    cout << (whoseMove == Colour::White ? "White" : "Black") 
+                        << " is in check." << endl;
+                }
             } else {
                 cerr << "Invalid move: this move is illegal!" << endl;
             }
@@ -81,12 +113,13 @@ int main() {
 
         else if (cmd == "resign" && hasGameStarted) {
             cout << (whoseMove == Colour::White ? "Black" : "White") << " wins!" << endl;
+            if (whoseMove == Colour::White) blackScore += 1;
+            else whiteScore += 1;
             hasGameStarted = false;
         }
 
         else if (cmd == "setup" && !hasGameStarted) {
                 string subCmd;
-                board.clearBoard(); // start with empty board
 
                 while (cin >> subCmd) {
                     if (subCmd == "done") {
@@ -103,6 +136,12 @@ int main() {
                         Colour c = isupper(pieceChar) ? Colour::White : Colour::Black;
                         PieceType pt = charToPieceType(pieceChar);
 
+                        if (posStr.size() != 2 || posStr[0] < 'a' || posStr[0] > 'h' ||
+                            posStr[1] < '1' || posStr[1] > '8') {
+                            cerr << "Invalid position format: " << posStr << endl;
+                            continue;
+                        }
+
                         int row = 8 - (posStr[1] - '0');
                         int col = posStr[0] - 'a';
                         Position pos{row, col};
@@ -112,6 +151,12 @@ int main() {
                     } else if (subCmd == "-") {
                         string posStr;
                         cin >> posStr;
+
+                        if (posStr.size() != 2 || posStr[0] < 'a' || posStr[0] > 'h' ||
+                            posStr[1] < '1' || posStr[1] > '8') {
+                            cerr << "Invalid position format: " << posStr << endl;
+                            continue;
+                        }
 
                         int row = 8 - (posStr[1] - '0');
                         int col = posStr[0] - 'a';
@@ -126,16 +171,41 @@ int main() {
                     } else if (subCmd == "standard") {
                         board.resetToStandardSetup();
                         cout << board;
+                    } else if (subCmd == "clear") {
+                        board.clearBoard();
+                        cout << board;
                     } else {
                         cerr << "Unknown setup command: " << subCmd << endl;
                     }
                 }
         }
 
+        else if (cmd == "help") {
+            cout << "Available commands:\n"
+                << "  game [whitePlayer] [blackPlayer]       - Start a new game with two players\n"
+                << "     > player types: human, computer[1-3] (e.g., computer1)\n"
+                << "  move [from] [to]                       - Move a piece (e.g., move e2 e4)\n"
+                << "     > Promotion: add piece letter (e.g., move e7 e8 q)\n"
+                << "  resign                                 - Resign the current game\n"
+                << "  setup                                  - Enter setup mode before the game starts\n"
+                << "     > + [piece] [pos]        e.g., + K e1\n"
+                << "     > - [pos]                e.g., - e1\n"
+                << "     > = [white|black]        Set who plays first\n"
+                << "     > standard               Load standard starting position\n"
+                << "     > clear                  Clear the entire board\n"
+                << "     > done                   Finish setup\n"
+                << "  help                                   - Display this help menu\n"
+                << endl;
+        }
+
         else {
             cerr << "Invalid command: " << cmd << endl;
         }
     }
+
+    cout << "Final Score:\n"
+     << "White: " << whiteScore << "\n"
+     << "Black: " << blackScore << endl;
 
     return 0;
 }
