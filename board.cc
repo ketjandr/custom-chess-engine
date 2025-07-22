@@ -306,7 +306,6 @@ bool Board::applyMove(Move m)
 // Places new piece onto Position pos
 void Board::createPiece(PieceType pieceType, Colour c, Position pos)
 {
-
     // Check if there's an existing King of Colour c, so that there are no duplicate Kings
     if (pieceType == PieceType::King)
         if (c == Colour::White && kingWhite)
