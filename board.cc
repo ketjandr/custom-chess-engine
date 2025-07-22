@@ -139,34 +139,18 @@ bool Board::isCheck(Colour c) const
 
 bool Board::isCheckmate(Colour c) const
 {
-    // create variable king to locate where the king is
-    Cell *king = (c == Colour::White) ? kingWhite : kingBlack;
-
-    // check if king is currently in check
+    // check if king is currently in check (condition for checkmate)
     if (!isCheck(c))
     {
         return false;
     }
 
-    // looping through every possible legal move for king
-    std::vector<LegalMove> mylegalmoves = king->getPiece()->getLegalMoves(king->getPosition(), *this);
-    for (auto it = mylegalmoves.begin(); it != mylegalmoves.end(); ++it)
-    {
-        Board tempboard = *this;
-        Move m{king->getPosition(), (*it).to};
-        tempboard.applyMove(m);
-        if (!tempboard.isCheck(c))
-        {
-            return false;
-        }
-    }
-
-    // loop through every possible legal move for other pieces of colour c, to find a way that king can be non-checked
+    // Check if there exists a legal move
     for (auto &row : cells) {
         for (auto &cell : row) {
             Piece *currPiece = cell.getPiece();
             // If cell is empty or currPiece belongs to the opponent, continue
-            if (!currPiece || currPiece->getColour() != king->getPiece()->getColour())
+            if (!currPiece || currPiece->getColour() != c)
                 continue;
             
             std::vector<LegalMove> legalMoves = currPiece->getLegalMoves(cell.getPosition(), *this);
@@ -182,7 +166,29 @@ bool Board::isCheckmate(Colour c) const
 
 bool Board::isStalemate(Colour c) const
 {
+    // check if king is currently NOT in check (condition for stalemate)
+    if (isCheck(c))
+    {
+        return false;
+    }
 
+    // Check if there exists a legal move
+    for (auto &row : cells) {
+        for (auto &cell : row) {
+            Piece *currPiece = cell.getPiece();
+            // If cell is empty or currPiece belongs to the opponent, continue
+            if (!currPiece || currPiece->getColour() != c)
+                continue;
+            
+            std::vector<LegalMove> legalMoves = currPiece->getLegalMoves(cell.getPosition(), *this);
+            // If there exists a legal move to do, then king isn't in stalemate
+            if (!legalMoves.empty())
+                return false;
+        }
+    }
+
+    // return
+    return true;
 }
 
 bool Board::applyMove(Move m)
