@@ -5,6 +5,9 @@
 #include "chessutils.h"
 #include "humanplayer.h"
 #include "compplayer.h"
+#include "level1.h"
+#include "level2.h"
+#include "level3.h"
 
 using namespace std;
 
@@ -14,8 +17,13 @@ int main() {
     Colour whoseMove = Colour::White;  // White starts in chess
     bool hasGameStarted = false;
 
+    // Players
     shared_ptr<Player> whitePlayer;
     shared_ptr<Player> blackPlayer;
+
+    // Scores
+    double whiteScore = 0;
+    double blackScore = 0;
 
     board.resetToStandardSetup();
 
@@ -78,16 +86,22 @@ int main() {
             if (movedLegally) {
                 whoseMove = whoseMove == Colour::White ? Colour::Black : Colour::White; // Switch turns
                 cout << board;
+                // Checkmate
                 if (board.isCheckmate(whoseMove)) {
-                    cout << "Checkmate! " 
-                        << (whoseMove == Colour::White ? "Black" : "White") 
-                        << " wins!" << endl;
+                    cout << "Checkmate! "
+                        << (whoseMove == Colour::White ? "Black" : "White") << " wins!" << endl;
+                    if (whoseMove == Colour::White) blackScore += 1;
+                    else whiteScore += 1;
                     hasGameStarted = false;
                 }
+                // Stalemate
                 else if (board.isStalemate(whoseMove)) {
                     cout << "Stalemate!" << endl;
+                    whiteScore += 0.5;
+                    blackScore += 0.5;
                     hasGameStarted = false;
                 }
+                // Check
                 else if (board.isCheck(whoseMove)) {
                     cout << (whoseMove == Colour::White ? "White" : "Black") 
                         << " is in check." << endl;
@@ -99,6 +113,8 @@ int main() {
 
         else if (cmd == "resign" && hasGameStarted) {
             cout << (whoseMove == Colour::White ? "Black" : "White") << " wins!" << endl;
+            if (whoseMove == Colour::White) blackScore += 1;
+            else whiteScore += 1;
             hasGameStarted = false;
         }
 
@@ -164,10 +180,32 @@ int main() {
                 }
         }
 
+        else if (cmd == "help") {
+            cout << "Available commands:\n"
+                << "  game [whitePlayer] [blackPlayer]       - Start a new game with two players\n"
+                << "     > player types: human, computer[1-3] (e.g., computer1)\n"
+                << "  move [from] [to]                       - Move a piece (e.g., move e2 e4)\n"
+                << "     > Promotion: add piece letter (e.g., move e7 e8 q)\n"
+                << "  resign                                 - Resign the current game\n"
+                << "  setup                                  - Enter setup mode before the game starts\n"
+                << "     > + [piece] [pos]        e.g., + K e1\n"
+                << "     > - [pos]                e.g., - e1\n"
+                << "     > = [white|black]        Set who plays first\n"
+                << "     > standard               Load standard starting position\n"
+                << "     > clear                  Clear the entire board\n"
+                << "     > done                   Finish setup\n"
+                << "  help                                   - Display this help menu\n"
+                << endl;
+        }
+
         else {
             cerr << "Invalid command: " << cmd << endl;
         }
     }
+
+    cout << "Final Score:\n"
+     << "White: " << whiteScore << "\n"
+     << "Black: " << blackScore << endl;
 
     return 0;
 }
