@@ -99,8 +99,48 @@ int Board::getMoveCounter() const
 }
 
 // === Core Logic ===
-bool Board::isCheck(Colour c) const { /* ... */ }
-bool Board::isCheckmate(Colour c) const { /* ... */ }
+bool Board::isCheck(Colour c) const
+{
+    Cell *king;
+    // set the variable to obtain the king's position
+    if (c == Colour::Black)
+    {
+        king = kingBlack;
+    }
+    else
+    {
+        king = kingWhite;
+    }
+
+    // loop through all cells in the board
+    for (auto rowit = cells.begin(); rowit != cells.end(); ++rowit)
+    {
+        for (auto colit = (*rowit).begin(); colit != (*rowit).end(); ++colit)
+        {
+            // make sure cell not empty
+            if ((*colit).getPiece() == nullptr)
+            {
+                continue;
+            }
+
+            // if cell not empty
+            std::vector<LegalMove> mylegalmoves = (*colit).getPiece()->getLegalMoves((*colit).getPosition(), *this);
+            for (auto it = mylegalmoves.begin(); it != mylegalmoves.end(); ++it)
+            {
+                if (((*it).activity == Activity::Capture || (*it).activity == Activity::CapturePromotion) &&
+                    ((*it).to == king->getPosition()))
+                {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+bool Board::isCheckmate(Colour c) const
+{
+}
 bool Board::isStalemate(Colour c) const { /* ... */ }
 
 void Board::applyMove(Move m)
@@ -300,6 +340,19 @@ void Board::movePiece(Position from, Position to)
         return;
     removePiece(from);
     setPiece(movingPiece, to);
+
+    // update king's position
+    // (case 1: white king)
+    if (movingPiece->getColour() == Colour::White)
+    {
+        kingWhite = &(cells.at(to.row).at(to.col));
+    }
+
+    // (case 2: black king)
+    else
+    {
+        kingBlack = &(cells.at(to.row).at(to.col));
+    }
 }
 
 Piece *Board::removePiece(Position pos)
