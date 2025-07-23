@@ -407,8 +407,15 @@ Piece *Board::removePiece(Position pos)
 {
     Piece *removed = cells[pos.row][pos.col].getPiece();
     cells[pos.row][pos.col].clearPiece();
-    if (removed->getType() == PieceType::King)
-        removed->getColour() == Colour::White ? kingWhite = nullptr : kingBlack = nullptr;
+
+    // Check if the piece is a King, if so set the King ptr to nullptr
+    if (removed && removed->getType() == PieceType::King) {
+        if (removed->getColour() == Colour::White)
+            kingWhite = nullptr;
+        else
+            kingBlack = nullptr;
+    }
+
     return removed;
 }
 
