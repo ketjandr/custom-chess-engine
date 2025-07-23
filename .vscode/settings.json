@@ -50,6 +50,9 @@
         "map": "cpp",
         "numbers": "cpp",
         "system_error": "cpp",
-        "text_encoding": "cpp"
+        "text_encoding": "cpp",
+        "list": "cpp",
+        "valarray": "cpp",
+        "chrono": "cpp"
     }
 }

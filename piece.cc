@@ -76,7 +76,7 @@ std::vector<LegalMove> Piece::getLegalMoves(const Position &from, const Board &b
     // check if tempboard checks the king
     if (tempboard.isCheck(colour))
     {
-      mylegalmoves.erase(it);
+      it = mylegalmoves.erase(it);
     }
     else
     {
@@ -86,4 +86,8 @@ std::vector<LegalMove> Piece::getLegalMoves(const Position &from, const Board &b
 
   // return all possible legal moves
   return mylegalmoves;
+}
+
+std::vector<LegalMove> Piece::getAllMoves(const Position &from, const Board &b) const {
+    return getLegalMovesImpl(from, b);
 }

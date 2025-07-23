@@ -25,6 +25,7 @@ public:
   int getMoveCounter() const;
   void incrementMoveCounter();
   std::vector<LegalMove> getLegalMoves(const Position &from, const Board &b) const;
+  std::vector<LegalMove> getAllMoves(const Position &from, const Board &b) const;
 
   // Returns a deep copy of this Piece
   virtual std::unique_ptr<Piece> clone() const = 0;

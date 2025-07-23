@@ -10,8 +10,8 @@ Move HumanPlayer::getMove(const Board &b) {
     string fromStr, toStr, promoStr;
     cin >> fromStr >> toStr;
 
-    Position from{fromStr[1] - '0', fromStr[0]};
-    Position to{toStr[1] - '0', toStr[0]};
+    Position from{8 - (fromStr[1] - '0'), fromStr[0] - 'a'};
+    Position to{8 - (toStr[1] - '0'), toStr[0] - 'a'};
     PieceType promoteTo = PieceType::Queen;
 
     if (cin.peek() != '\n') {

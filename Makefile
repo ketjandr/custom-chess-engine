@@ -1,5 +1,5 @@
 CXX = g++-14
-CXXFLAGS = -std=c++20 -Wall -Werror=vla -MMD
+CXXFLAGS = -std=c++20 -Wall -Werror=vla -MMD -g
 
 TEXT_EXEC = chess_text
 FULL_EXEC = chess_full

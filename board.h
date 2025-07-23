@@ -16,7 +16,7 @@ class Board
     Cell *kingBlack;
     std::vector<std::vector<Cell>> cells;
     std::unique_ptr<TextDisplay> td;
-    std::unique_ptr<GraphicsDisplay> gd;
+    // std::unique_ptr<GraphicsDisplay> gd;
     std::vector<std::unique_ptr<Piece>> activePieces;
     std::vector<Piece *> capturedWhitePieces;
     std::vector<Piece *> capturedBlackPieces;

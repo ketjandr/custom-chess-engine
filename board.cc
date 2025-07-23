@@ -12,7 +12,7 @@ Board::Board() : kingWhite{nullptr}, kingBlack{nullptr}, moveCounter{0}
 {
     // Create display observers
     td = std::make_unique<TextDisplay>();
-    gd = std::make_unique<GraphicsDisplay>();
+    // gd = std::make_unique<GraphicsDisplay>();
 
     // Initialize the 8x8 grid of Cells
     for (int i = 0; i < GRID_LENGTH; ++i)
@@ -24,7 +24,7 @@ Board::Board() : kingWhite{nullptr}, kingBlack{nullptr}, moveCounter{0}
 
             // Attach observers to each cell
             myCell.attach(td.get());
-            myCell.attach(gd.get());
+            // myCell.attach(gd.get());
 
             rowCells.emplace_back(myCell);
         }
@@ -38,10 +38,9 @@ Board::~Board() { /* ... */ }
 Board::Board(const Board &other)
     : kingWhite{nullptr}, kingBlack{nullptr}, moveCounter{other.moveCounter}
 {
-
     // Create new displays
     td = std::make_unique<TextDisplay>();
-    gd = std::make_unique<GraphicsDisplay>();
+    // gd = std::make_unique<GraphicsDisplay>();
 
     // Initialize 8x8 Grid with empty positions
     for (int i = 0; i < GRID_LENGTH; ++i)
@@ -53,7 +52,7 @@ Board::Board(const Board &other)
 
             // Attach observers to each cell
             cell.attach(td.get());
-            cell.attach(gd.get());
+            // cell.attach(gd.get());
 
             row.emplace_back(std::move(cell));
         }
@@ -122,8 +121,8 @@ bool Board::isCheck(Colour c) const
             }
 
             // if cell not empty
-            std::vector<LegalMove> mylegalmoves = currPiece->getLegalMoves((*colit).getPosition(), *this);
-            for (auto it = mylegalmoves.begin(); it != mylegalmoves.end(); ++it)
+            std::vector<LegalMove> myMoves = currPiece->getAllMoves((*colit).getPosition(), *this);
+            for (auto it = myMoves.begin(); it != myMoves.end(); ++it)
             {
                 if (((*it).activity == Activity::Capture || (*it).activity == Activity::CapturePromotion) &&
                     ((*it).to == king->getPosition()))
