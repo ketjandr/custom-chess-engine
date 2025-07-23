@@ -17,22 +17,18 @@ std::vector<LegalMove> Rook::getLegalMovesImpl(const Position &from, const Board
         {
 
             // check if direction is horizontal or vertical only
-            if (i * j == 0)
+            if (i * j == 0 && !(i == 0 && j == 0))
             {
                 int step = 1;
                 int newrow = from.row + step * i;
                 int newcol = from.col + step * j;
+                towards = Position{newrow, newcol};
 
                 while (0 <= newrow && newrow < 8 &&
                        0 <= newcol && newcol < 8)
                 {
                     // Initialize legal move m
                     LegalMove m;
-
-                    // updates newrow and newcol and towards, every iteration
-                    newrow = from.row + step * i;
-                    newcol = from.col + step * j;
-                    towards = Position{newrow, newcol};
 
                     // check if there is nothing in the destination cell
                     if (!b.getPiece(towards))
@@ -58,6 +54,11 @@ std::vector<LegalMove> Rook::getLegalMovesImpl(const Position &from, const Board
 
                     // updates step
                     ++step;
+
+                    // updates newrow and newcol and towards, every iteration
+                    newrow = from.row + step * i;
+                    newcol = from.col + step * j;
+                    towards = Position{newrow, newcol};
                 }
             }
         }

@@ -15,18 +15,15 @@ std::vector<LegalMove> Queen::getLegalMovesImpl(const Position &from, const Boar
             int step = 1; // how many cells to go in that direction
             int newrow = from.row + step * i;
             int newcol = from.col + step * j;
+            towards = Position{newrow, newcol};
 
             // loop through all possible cell destinations in that direction
             while ((0 <= newrow && newrow < 8) &&
-                   (0 <= newcol && newcol < 8))
+                   (0 <= newcol && newcol < 8) &&
+                   !(i == 0 && j == 0))
             {
                 // Initialize legal move m
                 LegalMove m;
-
-                // update the new row and new column to check
-                newrow = from.row + step * i;
-                newcol = from.col + step * j;
-                towards = Position{newrow, newcol};
 
                 // If there is no piece in destination
                 if (!b.getPiece(towards))
@@ -52,6 +49,11 @@ std::vector<LegalMove> Queen::getLegalMovesImpl(const Position &from, const Boar
 
                 // update step
                 ++step;
+
+                // update the new row and new column to check
+                newrow = from.row + step * i;
+                newcol = from.col + step * j;
+                towards = Position{newrow, newcol};
             }
         }
     }

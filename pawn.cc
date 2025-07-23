@@ -43,14 +43,17 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move two steps forward
-        towards = Position{from.row + 2, from.col};
-        if (moveCounter == 0 &&
-            !b.getPiece({from.row + 1, from.col}) &&
-            !b.getPiece(towards))
+        if (from.row + 2 < 8)
         {
-            LegalMove m;
-            m.to = towards;
-            mylegalmoves.emplace_back(m);
+            towards = Position{from.row + 2, from.col};
+            if (moveCounter == 0 &&
+                !b.getPiece({from.row + 1, from.col}) &&
+                !b.getPiece(towards))
+            {
+                LegalMove m;
+                m.to = towards;
+                mylegalmoves.emplace_back(m);
+            }
         }
 
         // move diagonally left
@@ -87,7 +90,7 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move diagonally right
-        if (from.col < 7)
+        if (from.col < 7) // make sure pawn isn't on the right edge
         {
             towards = Position{from.row + 1, from.col + 1};
 
@@ -143,18 +146,21 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move two steps forward
-        towards = Position{from.row - 2, from.col};
-        if (moveCounter == 0 &&
-            !b.getPiece({from.row - 1, from.col}) &&
-            !b.getPiece(towards))
+        if (from.row - 2 >= 0)
         {
-            LegalMove m;
-            m.to = towards;
-            mylegalmoves.emplace_back(m);
+            towards = Position{from.row - 2, from.col};
+            if (moveCounter == 0 &&
+                !b.getPiece({from.row - 1, from.col}) &&
+                !b.getPiece(towards))
+            {
+                LegalMove m;
+                m.to = towards;
+                mylegalmoves.emplace_back(m);
+            }
         }
 
         // move diagonally left
-        if (from.col > 0)
+        if (from.col > 0) // make sure pawn isn't on the left edge
         {
             towards = Position{from.row - 1, from.col - 1};
 
@@ -186,7 +192,7 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
         }
 
         // move diagonally right
-        if (from.col < 7)
+        if (from.col < 7) // make sure pawn isn't on the right edge
         {
             towards = Position{from.row - 1, from.col + 1};
 
@@ -223,6 +229,12 @@ std::vector<LegalMove> Pawn::getLegalMovesImpl(const Position &from, const Board
 
 bool Pawn::canEnPassant(Position from, Position to, const Board &b) const
 {
+    // make sure from and to are valid coordinates
+    if (from.row < 0 || from.row >= 8 || from.col < 0 || from.col >= 8)
+    {
+        return false;
+    }
+
     // check if from and to are diagonal
     if (std::abs(from.row - to.row) != 1 || std::abs(from.col - to.col) != 1)
     {
