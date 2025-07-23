@@ -135,6 +135,6 @@ std::vector<LegalMove> Rook::getLegalMovesImpl(const Position &from, const Board
 //     return true;
 // }
 
-// std::unique_ptr<Piece> Rook::clone() const {
-//     return std::make_unique<Rook>(*this);
-// }
+std::unique_ptr<Piece> Rook::clone() const {
+    return std::make_unique<Rook>(*this);
+}
