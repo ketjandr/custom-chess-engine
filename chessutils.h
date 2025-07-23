@@ -88,7 +88,7 @@ inline PieceType charToPieceType(char pieceChar)
     return PieceType::Pawn;
 }
 
-char pieceTypeToChar(PieceType type)
+inline char pieceTypeToChar(PieceType type)
 {
     if (type == PieceType::King)
         return 'k';
@@ -106,7 +106,7 @@ char pieceTypeToChar(PieceType type)
 }
 
 // == Helper Functions ==
-Colour opposeColour(const Colour c)
+inline Colour opposeColour(const Colour c)
 {
     if (c == Colour::Black)
     {
