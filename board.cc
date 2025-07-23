@@ -194,7 +194,7 @@ bool Board::isStalemate(Colour c) const
     return true;
 }
 
-bool Board::applyMove(Move m)
+bool Board::applyMove(Move m, Colour whoseMove)
 {
     // Defensive bounds check
     if (m.from.row < 0 || m.from.row >= GRID_LENGTH || m.from.col < 0 || m.from.col >= GRID_LENGTH ||
@@ -203,8 +203,8 @@ bool Board::applyMove(Move m)
     }
     
     Cell &mycell = cells.at(m.from.row).at(m.from.col);
-    // check if mycell is not an empty cell
-    if (mycell.getPiece() == nullptr)
+    // check if mycell is not an empty cell and not moving opposing piece
+    if (mycell.getPiece() == nullptr || mycell.getPiece()->getColour() != whoseMove)
     {
         return false;
     }
@@ -407,6 +407,8 @@ Piece *Board::removePiece(Position pos)
 {
     Piece *removed = cells[pos.row][pos.col].getPiece();
     cells[pos.row][pos.col].clearPiece();
+    if (removed->getType() == PieceType::King)
+        removed->getColour() == Colour::White ? kingWhite = nullptr : kingBlack = nullptr;
     return removed;
 }
 

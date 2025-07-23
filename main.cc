@@ -81,7 +81,7 @@ int main() {
             Move m = currentPlayer->getMove(board);
 
             // Apply the move, and check if it's legal
-            bool movedLegally = board.applyMove(m);
+            bool movedLegally = board.applyMove(m, whoseMove);
 
             if (movedLegally) {
                 whoseMove = whoseMove == Colour::White ? Colour::Black : Colour::White; // Switch turns
