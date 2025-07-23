@@ -4,16 +4,6 @@
 Piece::Piece(Colour colour, PieceType type)
     : colour{colour}, type{type} {}
 
-int Piece::getMoveCounter() const
-{
-  return moveCounter;
-}
-
-void Piece::incrementMoveCounter()
-{
-  ++moveCounter;
-}
-
 Colour Piece::getColour() const
 {
   return colour;
@@ -22,6 +12,16 @@ Colour Piece::getColour() const
 PieceType Piece::getType() const
 {
   return type;
+}
+
+int Piece::getMoveCounter() const
+{
+  return moveCounter;
+}
+
+void Piece::incrementMoveCounter()
+{
+  ++moveCounter;
 }
 
 std::vector<LegalMove> Piece::getLegalMoves(const Position &from, const Board &b) const

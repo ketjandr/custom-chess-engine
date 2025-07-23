@@ -234,6 +234,10 @@ bool Pawn::canEnPassant(Position from, Position to, const Board &b) const
     {
         return false;
     }
+    if (to.row < 0 || to.row >= 8 || to.col < 0 || to.col >= 8)
+    {
+        return false;
+    }
 
     // check if from and to are diagonal
     if (std::abs(from.row - to.row) != 1 || std::abs(from.col - to.col) != 1)
@@ -263,7 +267,7 @@ bool Pawn::canEnPassant(Position from, Position to, const Board &b) const
         !b.getPiece(to))
     {
         // check if directly next move
-        Pawn *mypawn = dynamic_cast<Pawn *>(b.getPiece({from.row, adjacent}));
+        Pawn *mypawn = dynamic_cast<Pawn *>(b.getPiece({from.row, adjacent})); // since PieceType::Pawn, we know dynamic cast works
         if (mypawn->getTwoStep_MoveCounter() == b.getMoveCounter())
         {
             return true;

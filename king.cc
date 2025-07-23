@@ -1,5 +1,6 @@
 #include "king.h"
 #include <stdlib.h>
+#include <algorithm>
 
 King::King(Colour colour) : Piece{colour, PieceType::King} {}
 
@@ -18,10 +19,12 @@ std::vector<LegalMove> King::getLegalMovesImpl(const Position &from, const Board
             int newcol = from.col + j;
 
             // check if cell in bounds
-            if ((0 <= newrow && newrow < 8) && (0 <= newcol && newcol < 8))
+            if ((0 <= newrow && newrow < 8) && (0 <= newcol && newcol < 8) && !(i == 0 && j == 0))
             {
+                // initialize legal move m and towards
                 LegalMove m;
                 towards = Position{newrow, newcol};
+
                 // If there is no piece in destination
                 if (!b.getPiece(towards))
                 {
@@ -119,7 +122,7 @@ bool King::canCastle(Position from, Position to, const Board &b) const
         }
     }
 
-    // Check if king is checked in all positions up to its final
+    // Check if king is being checked in all positions up to its final
     Board tempboard = b;
     small = std::min(to.col, 4);
     large = std::max(to.col, 4);

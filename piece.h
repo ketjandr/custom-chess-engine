@@ -10,9 +10,9 @@ class Board; // forward declaration
 class Piece
 {
 protected:
-  int moveCounter = 0; // NEW
   Colour colour;
   PieceType type;
+  int moveCounter = 0; // NEW
 
   virtual std::vector<LegalMove> getLegalMovesImpl(const Position &from, const Board &b) const = 0;
 

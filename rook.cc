@@ -22,12 +22,12 @@ std::vector<LegalMove> Rook::getLegalMovesImpl(const Position &from, const Board
                 int step = 1;
                 int newrow = from.row + step * i;
                 int newcol = from.col + step * j;
-                towards = Position{newrow, newcol};
 
                 while (0 <= newrow && newrow < 8 &&
                        0 <= newcol && newcol < 8)
                 {
-                    // Initialize legal move m
+                    // Initialize legal move m and towards
+                    towards = Position{newrow, newcol};
                     LegalMove m;
 
                     // check if there is nothing in the destination cell
@@ -58,7 +58,6 @@ std::vector<LegalMove> Rook::getLegalMovesImpl(const Position &from, const Board
                     // updates newrow and newcol and towards, every iteration
                     newrow = from.row + step * i;
                     newcol = from.col + step * j;
-                    towards = Position{newrow, newcol};
                 }
             }
         }
