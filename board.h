@@ -27,9 +27,11 @@ public:
     Board();
     ~Board();
     Board(const Board &other);
+    Board &operator=(const Board &other);
 
     // Getters/Setters
     int getMoveCounter() const;
+    void setMoveCounter(int mc);
 
     // === Core Logic ===
     bool isCheck(Colour c) const;

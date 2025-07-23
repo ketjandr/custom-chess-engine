@@ -31,7 +31,7 @@ void TextDisplay::notify(Subject &whoNotified) {
 
     if (!piece) {
         // Empty square, render with background pattern
-        theDisplay[r][c] = ((r + c) % 2 == 0) ? '_' : ' ';
+        theDisplay[r][c] = ((r + c) % 2 == 0) ? ' ' : '_';
     } else {
         PieceType type = piece->getType();
         Colour colour = piece->getColour();

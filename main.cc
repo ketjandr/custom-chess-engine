@@ -14,6 +14,7 @@ using namespace std;
 int main() {
     string cmd;
     Board board;
+    Board savedSetup;
     Colour whoseMove = Colour::White;  // White starts in chess
     bool hasGameStarted = false;
 
@@ -25,7 +26,8 @@ int main() {
     double whiteScore = 0;
     double blackScore = 0;
 
-    board.resetToStandardSetup();
+    board.resetToStandardSetup(); // Start with a standard chess setup
+    savedSetup = board;
 
     while (cin >> cmd) {
         if (cin.fail()) break;
@@ -70,7 +72,9 @@ int main() {
                 }
             }
 
+            board = savedSetup;
             cout << board;
+            cout << (whoseMove == Colour::White ? "White" : "Black") << "'s turn." << endl;
         }
 
         else if (cmd == "move" && hasGameStarted) {
@@ -109,6 +113,9 @@ int main() {
             } else {
                 cerr << "Invalid move: this move is illegal!" << endl;
             }
+
+            if (hasGameStarted)
+                cout << (whoseMove == Colour::White ? "White" : "Black") << "'s turn." << endl;
         }
 
         else if (cmd == "resign" && hasGameStarted) {
@@ -127,6 +134,7 @@ int main() {
                             cerr << "Invalid board setup: must have 1 white king, 1 black king, no pawns on first/last row, and no check." << endl;
                             continue;
                         }
+                        savedSetup = board;
                         break;
                     } else if (subCmd == "+") {
                         char pieceChar;
@@ -146,6 +154,7 @@ int main() {
                         int col = posStr[0] - 'a';
                         Position pos{row, col};
 
+                        board.removePiece(pos);
                         board.createPiece(pt, c, pos);
                         cout << board;
                     } else if (subCmd == "-") {

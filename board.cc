@@ -91,10 +91,70 @@ Board::Board(const Board &other)
     }
 }
 
+// === Copy Assignment Operator ===
+Board &Board::operator=(const Board &other) {
+    if (this == &other) return *this; // Handle self-assignment
+
+    // Clear current state
+    cells.clear();
+    activePieces.clear();
+    kingWhite = nullptr;
+    kingBlack = nullptr;
+
+    moveCounter = other.moveCounter;
+
+    // Recreate displays
+    td = std::make_unique<TextDisplay>();
+    // gd = std::make_unique<GraphicsDisplay>();
+
+    // Rebuild the 8x8 grid and attach observers
+    for (int i = 0; i < GRID_LENGTH; ++i) {
+        std::vector<Cell> row;
+        for (int j = 0; j < GRID_LENGTH; ++j) {
+            Cell cell{Position{i, j}};
+            cell.attach(td.get());
+            // cell.attach(gd.get());
+            row.emplace_back(cell);
+        }
+        cells.emplace_back(std::move(row));
+    }
+
+    // Copy pieces from other
+    for (int i = 0; i < GRID_LENGTH; ++i) {
+        for (int j = 0; j < GRID_LENGTH; ++j) {
+            Piece *p = other.getPiece(Position{i, j});
+            if (!p) continue;
+
+            std::unique_ptr<Piece> clonedPiece = p->clone();
+            Colour c = clonedPiece->getColour();
+            PieceType type = clonedPiece->getType();
+
+            activePieces.emplace_back(std::move(clonedPiece));
+            Piece *rawPtr = activePieces.back().get();
+
+            cells[i][j].setPiece(rawPtr);
+
+            if (type == PieceType::King) {
+                if (c == Colour::White)
+                    kingWhite = &cells[i][j];
+                else
+                    kingBlack = &cells[i][j];
+            }
+        }
+    }
+
+    return *this;
+}
+
 // === Getters/Setters ===
 int Board::getMoveCounter() const
 {
     return moveCounter;
+}
+
+void Board::setMoveCounter(int mc)
+{
+    moveCounter = mc;
 }
 
 // === Core Logic ===
