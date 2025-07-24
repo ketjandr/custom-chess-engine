@@ -54,9 +54,9 @@ int main() {
             else if (p1Type.length() > 8) {
                 try {
                     int level = stoi(p1Type.substr(8));
-                    if (level == 1) whitePlayer = make_shared<Level1>(Colour::White);
-                    if (level == 2) whitePlayer = make_shared<Level2>(Colour::White);
-                    if (level == 3) whitePlayer = make_shared<Level3>(Colour::White);
+                    if (level == 1) whitePlayer = make_shared<Level1>(Colour::White, board);
+                    if (level == 2) whitePlayer = make_shared<Level2>(Colour::White, board);
+                    if (level == 3) whitePlayer = make_shared<Level3>(Colour::White, board);
                     // TODO: add more levels
                 } catch (const exception &e) {
                     cerr << "Invalid computer level: " << p1Type << endl;
@@ -67,9 +67,9 @@ int main() {
             else if (p2Type.length() > 8) {
                 try {
                     int level = stoi(p2Type.substr(8));
-                    if (level == 1) blackPlayer = make_shared<Level1>(Colour::Black);
-                    if (level == 2) blackPlayer = make_shared<Level2>(Colour::Black);
-                    if (level == 3) blackPlayer = make_shared<Level3>(Colour::Black);
+                    if (level == 1) blackPlayer = make_shared<Level1>(Colour::Black, board);
+                    if (level == 2) blackPlayer = make_shared<Level2>(Colour::Black, board);
+                    if (level == 3) blackPlayer = make_shared<Level3>(Colour::Black, board);
                     // TODO: add more levels
                 } catch (const exception &e) {
                     cerr << "Invalid computer level: " << p2Type << endl;

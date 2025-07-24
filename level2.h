@@ -5,10 +5,10 @@
 
 class Level2 : public CompPlayer {
 protected:
-    void setCurrentMoveImpl(const Board &board) override;
+    void setCurrentMoveImpl(const Board &b) override;
 
 public:
-    Level2(Colour colour);
+    Level2(Colour colour, const Board &b);
 };
 
 #endif

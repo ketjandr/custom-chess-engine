@@ -12,7 +12,7 @@ class CompPlayer : public Player
     std::vector<Position> positions;
 
 protected:
-    virtual void setCurrentMoveImpl(const Board &board) = 0;
+    virtual void setCurrentMoveImpl(const Board &b) = 0;
 
 public:
     CompPlayer(Colour colour, const Board &b);
