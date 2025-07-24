@@ -4,14 +4,15 @@
 #include "chessutils.h"
 #include <iostream>
 #include <cctype>
+#include <iomanip>
 
 TextDisplay::TextDisplay() {
     theDisplay.resize(8, std::vector<char>(8, ' '));
 
     for (int row = 0; row < 8; ++row) {
         for (int col = 0; col < 8; ++col) {
-            // White square if (row + col) % 2 == 0, else black square
-            theDisplay[row][col] = ((row + col) % 2 == 0) ? ' ' : '_';
+            // Light square = ' ', dark square = '▒'
+            theDisplay[row][col] = ((row + col) % 2 == 0) ? ' ' : '▒';
         }
     }
 }
@@ -22,7 +23,6 @@ TextDisplay::~TextDisplay() {
 
 void TextDisplay::notify(Subject &whoNotified) {
     Cell &cell = dynamic_cast<Cell &>(whoNotified);
-
     Position pos = cell.getPosition();
     int r = pos.row;
     int c = pos.col;
@@ -30,30 +30,29 @@ void TextDisplay::notify(Subject &whoNotified) {
     Piece *piece = cell.getPiece();
 
     if (!piece) {
-        // Empty square, render with background pattern
-        theDisplay[r][c] = ((r + c) % 2 == 0) ? ' ' : '_';
+        // Empty square, reset to original tile background
+        theDisplay[r][c] = ((r + c) % 2 == 0) ? ' ' : '▒';
     } else {
         PieceType type = piece->getType();
         Colour colour = piece->getColour();
-
         char ch = pieceTypeToChar(type);
 
-        // Capital for white pieces
-        if (colour == Colour::White) ch = std::toupper(ch);
-        else ch = std::tolower(ch);
-
-        theDisplay[r][c] = ch;
+        // Capital for white, lowercase for black
+        theDisplay[r][c] = (colour == Colour::White) ? std::toupper(ch) : std::tolower(ch);
     }
 }
 
 std::ostream &operator<<(std::ostream &out, const TextDisplay &td) {
+    out << "   +---+---+---+---+---+---+---+---+" << std::endl;
     for (int row = 0; row < 8; ++row) {
-        out << 8 - row << " ";
+        out << " " << 8 - row << " |";
         for (int col = 0; col < 8; ++col) {
-            out << td.theDisplay[row][col];
+            out << " " << td.theDisplay[row][col] << " |";
         }
         out << std::endl;
+        out << "   +---+---+---+---+---+---+---+---+" << std::endl;
     }
-    out << std::endl << "  abcdefgh" << std::endl;
+
+    out << "     a   b   c   d   e   f   g   h  " << std::endl;
     return out;
 }
