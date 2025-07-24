@@ -6,7 +6,7 @@
 class Level1 : public CompPlayer
 {
 protected:
-    void setCurrentMoveImpl(const Board &board) override;
+    Move getMoveImpl(const Board &b) override;
 
 public:
     Level1(Colour colour, const Board &b);

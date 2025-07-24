@@ -8,11 +8,10 @@
 
 class CompPlayer : public Player
 {
-    std::map<Piece *, int> pieces;
-    std::vector<Position> positions;
-
 protected:
-    virtual void setCurrentMoveImpl(const Board &board) = 0;
+    std::map<int, Piece *> pieces;
+    std::vector<Position> positions;
+    virtual Move getMoveImpl(const Board &b) = 0;
 
 public:
     CompPlayer(Colour colour, const Board &b);

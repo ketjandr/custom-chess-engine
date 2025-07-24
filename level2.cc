@@ -1,7 +1,5 @@
 #include "level2.h"
 
-Level2::Level2(Colour colour) : CompPlayer(colour) {}
+Level2::Level2(Colour colour, const Board &b) : CompPlayer(colour, b) {}
 
-void Level2::setCurrentMoveImpl(const Board &board) {
-    // TODO: Implement weighted piece + legal move selection
-}
+Move getMoveImpl(const Board &b) {}

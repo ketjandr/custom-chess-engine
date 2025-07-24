@@ -3,12 +3,13 @@
 
 #include "compplayer.h"
 
-class Level2 : public CompPlayer {
+class Level2 : public CompPlayer
+{
 protected:
-    void setCurrentMoveImpl(const Board &board) override;
+    Move getMoveImpl(const Board &b) override;
 
 public:
-    Level2(Colour colour);
+    Level2(Colour colour, const Board &b);
 };
 
 #endif
