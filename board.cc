@@ -21,11 +21,6 @@ Board::Board() : kingWhite{nullptr}, kingBlack{nullptr}, moveCounter{0}
         for (int j = 0; j < GRID_LENGTH; ++j)
         {
             Cell myCell{Position{i, j}};
-
-            // Attach observers to each cell
-            myCell.attach(td.get());
-            // myCell.attach(gd.get());
-
             rowCells.emplace_back(myCell);
         }
         cells.emplace_back(std::move(rowCells));
@@ -49,11 +44,6 @@ Board::Board(const Board &other)
         for (int j = 0; j < GRID_LENGTH; ++j)
         {
             Cell cell{Position{i, j}};
-
-            // Attach observers to each cell
-            cell.attach(td.get());
-            // cell.attach(gd.get());
-
             row.emplace_back(std::move(cell));
         }
         cells.emplace_back(std::move(row));
@@ -100,20 +90,19 @@ Board &Board::operator=(const Board &other) {
     activePieces.clear();
     kingWhite = nullptr;
     kingBlack = nullptr;
-
     moveCounter = other.moveCounter;
 
-    // Recreate displays
-    td = std::make_unique<TextDisplay>();
-    // gd = std::make_unique<GraphicsDisplay>();
+    // Save whether displays are enabled
+    bool hasText = (td != nullptr);
+    bool hasGraphics = (gd != nullptr);
 
     // Rebuild the 8x8 grid and attach observers
     for (int i = 0; i < GRID_LENGTH; ++i) {
         std::vector<Cell> row;
         for (int j = 0; j < GRID_LENGTH; ++j) {
             Cell cell{Position{i, j}};
-            cell.attach(td.get());
-            // cell.attach(gd.get());
+            if (hasText) cell.attach(td.get());
+            if (hasGraphics) cell.attach(gd.get());
             row.emplace_back(cell);
         }
         cells.emplace_back(std::move(row));
@@ -563,4 +552,25 @@ std::ostream &operator<<(std::ostream &out, const Board &b)
     if (b.td)
         out << *(b.td);
     return out;
+}
+
+void Board::enableTextDisplay() {
+    if (!td) return;
+    for (auto &row : cells) {
+        for (auto &cell : row) {
+            cell.attach(td.get());
+        }
+    }
+}
+
+void Board::enableGraphics() {
+    if (!gd) {
+        gd = std::make_unique<GraphicsDisplay>();
+        for (auto &row : cells) {
+            for (auto &cell : row) {
+                cell.attach(gd.get());
+                gd->notify(cell);  // optional: refresh initial state
+            }
+        }
+    }
 }

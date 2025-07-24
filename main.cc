@@ -13,7 +13,11 @@ using namespace std;
 
 int main() {
     string cmd;
+
     Board board;
+    board.enableTextDisplay();
+    board.enableGraphics(); // comment to compile without graphics
+
     Board savedSetup;
     Colour whoseMove = Colour::White;  // White starts in chess
     bool hasGameStarted = false;
