@@ -92,8 +92,10 @@ Board::Board(const Board &other)
 }
 
 // === Copy Assignment Operator ===
-Board &Board::operator=(const Board &other) {
-    if (this == &other) return *this; // Handle self-assignment
+Board &Board::operator=(const Board &other)
+{
+    if (this == &other)
+        return *this; // Handle self-assignment
 
     // Clear current state
     cells.clear();
@@ -108,9 +110,11 @@ Board &Board::operator=(const Board &other) {
     // gd = std::make_unique<GraphicsDisplay>();
 
     // Rebuild the 8x8 grid and attach observers
-    for (int i = 0; i < GRID_LENGTH; ++i) {
+    for (int i = 0; i < GRID_LENGTH; ++i)
+    {
         std::vector<Cell> row;
-        for (int j = 0; j < GRID_LENGTH; ++j) {
+        for (int j = 0; j < GRID_LENGTH; ++j)
+        {
             Cell cell{Position{i, j}};
             cell.attach(td.get());
             // cell.attach(gd.get());
@@ -120,10 +124,13 @@ Board &Board::operator=(const Board &other) {
     }
 
     // Copy pieces from other
-    for (int i = 0; i < GRID_LENGTH; ++i) {
-        for (int j = 0; j < GRID_LENGTH; ++j) {
+    for (int i = 0; i < GRID_LENGTH; ++i)
+    {
+        for (int j = 0; j < GRID_LENGTH; ++j)
+        {
             Piece *p = other.getPiece(Position{i, j});
-            if (!p) continue;
+            if (!p)
+                continue;
 
             std::unique_ptr<Piece> clonedPiece = p->clone();
             Colour c = clonedPiece->getColour();
@@ -134,7 +141,8 @@ Board &Board::operator=(const Board &other) {
 
             cells[i][j].setPiece(rawPtr);
 
-            if (type == PieceType::King) {
+            if (type == PieceType::King)
+            {
                 if (c == Colour::White)
                     kingWhite = &cells[i][j];
                 else
@@ -258,10 +266,11 @@ bool Board::applyMove(Move m, Colour whoseMove)
 {
     // Defensive bounds check
     if (m.from.row < 0 || m.from.row >= GRID_LENGTH || m.from.col < 0 || m.from.col >= GRID_LENGTH ||
-        m.to.row < 0 || m.to.row >= GRID_LENGTH || m.to.col < 0 || m.to.col >= GRID_LENGTH) {
+        m.to.row < 0 || m.to.row >= GRID_LENGTH || m.to.col < 0 || m.to.col >= GRID_LENGTH)
+    {
         return false;
     }
-    
+
     Cell &mycell = cells.at(m.from.row).at(m.from.col);
     // check if mycell is not an empty cell and not moving opposing piece
     if (mycell.getPiece() == nullptr || mycell.getPiece()->getColour() != whoseMove)
@@ -469,7 +478,8 @@ Piece *Board::removePiece(Position pos)
     cells[pos.row][pos.col].clearPiece();
 
     // Check if the piece is a King, if so set the King ptr to nullptr
-    if (removed && removed->getType() == PieceType::King) {
+    if (removed && removed->getType() == PieceType::King)
+    {
         if (removed->getColour() == Colour::White)
             kingWhite = nullptr;
         else
@@ -555,6 +565,21 @@ void Board::resetToStandardSetup()
     createPiece(PieceType::Bishop, Colour::White, Position{7, 5});
     createPiece(PieceType::Knight, Colour::White, Position{7, 6});
     createPiece(PieceType::Rook, Colour::White, Position{7, 7});
+}
+
+// To obtain active pieces for a certain colour (NEW)
+std::vector<Piece *> Board::getActivePieces(Colour c) const
+{
+    std::vector<Piece *> pieces;
+    for (auto it = activePieces.begin(); it != activePieces.end(); ++it)
+    {
+        if ((**it).getColour() == c)
+        {
+            Piece *p = (*it).get();
+            pieces.emplace_back(p);
+        }
+    }
+    return pieces;
 }
 
 // === Display Utilities ===

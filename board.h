@@ -47,6 +47,7 @@ public:
     void clearBoard();
     bool isValidSetup() const;
     void resetToStandardSetup();
+    std::vector<Piece *> getActivePieces(Colour c) const; // NEW
 
     // === Display Utilities ===
     friend std::ostream &operator<<(std::ostream &out, const Board &b);
