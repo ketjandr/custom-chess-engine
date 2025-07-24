@@ -6,15 +6,16 @@
 #include <map>
 #include <vector>
 
-class CompPlayer : public Player {
-    std::map<Piece*, int> pieces;
+class CompPlayer : public Player
+{
+    std::map<Piece *, int> pieces;
     std::vector<Position> positions;
 
 protected:
     virtual void setCurrentMoveImpl(const Board &board) = 0;
 
 public:
-    CompPlayer(Colour colour);
+    CompPlayer(Colour colour, const Board &b);
     Move getMove(const Board &b) override;
 };
 
