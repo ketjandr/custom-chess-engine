@@ -69,6 +69,13 @@ struct LegalMove
     Position to;
     Activity activity = Activity::Nothing;
     Action action = Action::AvoidCapture;
+    PieceType promote_to = PieceType::Pawn;
+};
+
+struct PieceMove // NEW
+{
+    Position from;
+    LegalMove lm;
 };
 
 inline PieceType charToPieceType(char pieceChar)

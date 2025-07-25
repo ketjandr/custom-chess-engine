@@ -13,10 +13,190 @@ Level2::Level2(Colour colour, const Board &b) : CompPlayer(colour, b)
     std::discrete_distribution<> dist(weights.begin(), weights.end());
 }
 
-Move Level2::getMoveImpl(const Board &b)
+Move Level2::getMoveImplHelp(std::vector<PieceMove> &mymoves)
 {
-    int numPieces = pieces.size();
-    for (int i = 0; i < numPieces; ++i)
+    // Intialize important variables
+    double numCaptureChecks = 0.0;
+    double numCaptures = 0.0;
+    double numChecks = 0.0;
+    double numOthers = 0.0;
+
+    // Fill in the number of each action
+    for (auto it = mymoves.begin(); it != mymoves.end(); ++it)
+    {
+        // if action is a capture and check
+        if ((*it).lm.action == Action::CaptureCheck)
+        {
+            numCaptureChecks += 1.0;
+        }
+
+        // if action is a capture ONLY
+        else if ((*it).lm.action == Action::Capture)
+        {
+            numCaptures += 1.0;
+        }
+
+        // if action is a check ONLY
+        else if ((*it).lm.action == Action::Check)
+        {
+            numChecks += 1.0;
+        }
+
+        // if action is neither capture or check
+        else
+        {
+            numOthers += 1.0;
+        }
+    }
+
+    // Calculate weighting for each action type
+    double eachCaptureCheck = weightCaptureCheck / numCaptureChecks;
+    double eachCapture = weightCapture / numCaptures;
+    double eachCheck = weightCheck / numChecks;
+    double eachOther = weightOther / numOthers;
+
+    // randomly generate which piece to pick
+    std::random_device rd;
+    std::mt19937 gen(rd());
+    std::vector<double> weights;
+
+    // Put in values for weights
+    for (auto it = mymoves.begin(); it != mymoves.end(); ++it)
+    {
+        // if action is a capture and check
+        if ((*it).lm.action == Action::CaptureCheck)
+        {
+            weights.emplace_back(eachCaptureCheck);
+        }
+
+        // if action is a capture ONLY
+        else if ((*it).lm.action == Action::Capture)
+        {
+            weights.emplace_back(eachCapture);
+        }
+
+        // if action is a check ONLY
+        else if ((*it).lm.action == Action::Check)
+        {
+            weights.emplace_back(eachCheck);
+        }
+
+        // if action is neither capture or check
+        else
+        {
+            weights.emplace_back(eachOther);
+        }
+    }
+
+    // Create the weighted distribution
+    std::discrete_distribution<> dist(weights.begin(), weights.end());
+    int randIdx = dist(gen);
+
+    // Create a Move
+    Move m{mymoves.at(randIdx).from, mymoves.at(randIdx).lm.to};
+
+    // if legal move is a promotion, update promote_to
+    if (mymoves.at(randIdx).lm.activity == Activity::Promotion)
     {
     }
+
+    // return
+    return m;
+}
+
+Move Level2::getMoveImpl(const Board &b)
+{
+    // Initialize local variables
+    int numPieces = pieces.size();
+    std::vector<PieceMove> mymoves;
+
+    // Find number of captures and checks, captures, checks
+    for (int i = 0; i < numPieces; ++i)
+    {
+        // Initializing in loop variables
+        double numCaptureChecks = 0.0;
+        double numCaptures = 0.0;
+        double numChecks = 0.0;
+        double numOthers = 0.0;
+
+        // Intializing from and mylegalmoves
+        Position from = positions.at(i);
+        auto mylegalmoves = pieces[i]->getLegalMoves(from, b);
+
+        // classify each legal move, and find the number of each action category
+        for (auto it = mylegalmoves.begin(); it != mylegalmoves.end(); ++it)
+        {
+            classifyLegalMove(from, *it, b);
+            // if action is a capture and check
+            if ((*it).action == Action::CaptureCheck)
+            {
+                numCaptureChecks += 1.0;
+            }
+
+            // if action is a capture ONLY
+            else if ((*it).action == Action::Capture)
+            {
+                numCaptures += 1.0;
+            }
+
+            // if action is a check ONLY
+            else if ((*it).action == Action::Check)
+            {
+                numChecks += 1.0;
+            }
+
+            // if action is neither capture or check
+            else
+            {
+                numOthers += 1.0;
+            }
+        }
+
+        // Calculate weighting for each action type
+        double eachCaptureCheck = weightCaptureCheck / numCaptureChecks;
+        double eachCapture = weightCapture / numCaptures;
+        double eachCheck = weightCheck / numChecks;
+        double eachOther = weightOther / numOthers;
+
+        // set up random generator
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::vector<double> weights;
+
+        // Put in values for weights
+        for (auto it = mylegalmoves.begin(); it != mylegalmoves.end(); ++it)
+        {
+            // if action is a capture and check
+            if ((*it).action == Action::CaptureCheck)
+            {
+                weights.emplace_back(eachCaptureCheck);
+            }
+
+            // if action is a capture ONLY
+            else if ((*it).action == Action::Capture)
+            {
+                weights.emplace_back(eachCapture);
+            }
+
+            // if action is a check ONLY
+            else if ((*it).action == Action::Check)
+            {
+                weights.emplace_back(eachCheck);
+            }
+
+            // if action is neither capture or check
+            else
+            {
+                weights.emplace_back(eachOther);
+            }
+        }
+
+        // Create the weighted distribution
+        std::discrete_distribution<> dist(weights.begin(), weights.end());
+        int randIdx = dist(gen);
+        mymoves.emplace_back(positions.at(i), mylegalmoves.at(randIdx));
+    }
+
+    // Find which move in mymoves to pick
+    return getMoveImplHelp(mymoves);
 }
