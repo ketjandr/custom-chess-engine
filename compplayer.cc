@@ -67,6 +67,7 @@ bool CompPlayer::isActionCheck(const Position &from, LegalMove &lm, const Board 
     // If legal move is a promotion, set promote_to piece type
     if (lm.activity == Activity::Promotion)
     {
+        m.promote_to = lm.promote_to;
     }
 
     // Apply the Move
@@ -124,25 +125,31 @@ void CompPlayer::classifyLegalMove(const Position &from, LegalMove &lm, const Bo
         lm.action == Action::AvoidCaptureCapture;
     }
 
-    // Case 4: Capture ONLY
+    // Case 4: Avoid Capture and Check
+    else if (isActionCheck(from, lm, b) && isAction_AvoidCapture(from, lm, b))
+    {
+        lm.action == Action::AvoidCaptureCheck;
+    }
+
+    // Case 5: Capture ONLY
     else if (lm.activity == Activity::Capture)
     {
         lm.action == Action::Capture;
     }
 
-    // Case 5: Checks ONLY
+    // Case 6: Checks ONLY
     else if (isActionCheck(from, lm, b))
     {
         lm.action == Action::Check;
     }
 
-    // Case 6: Avoids Capture ONLY
+    // Case 7: Avoids Capture ONLY
     else if (isAction_AvoidCapture(from, lm, b))
     {
         lm.action == Action::AvoidCapture;
     }
 
-    // Case 7: Nothing
+    // Case 8: Nothing
     else
     {
         lm.action == Action::Nothing;

@@ -28,9 +28,10 @@ enum class Action
     Nothing,
     Capture,
     Check,
-    CaptureCheck,
     AvoidCapture,
+    CaptureCheck,
     AvoidCaptureCapture,
+    AvoidCaptureCheck,
     AvoidCaptureCaptureCheck
 };
 

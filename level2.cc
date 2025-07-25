@@ -3,14 +3,6 @@
 
 Level2::Level2(Colour colour, const Board &b) : CompPlayer(colour, b)
 {
-    std::random_device rd;
-    std::mt19937 gen(rd());
-
-    // Weights for outcomes 0, 1, and 2
-    std::vector<double> weights = {0.1, 0.3, 0.6};
-
-    // Create the weighted distribution
-    std::discrete_distribution<> dist(weights.begin(), weights.end());
 }
 
 Move Level2::getMoveImplHelp(std::vector<PieceMove> &mymoves)
@@ -49,7 +41,7 @@ Move Level2::getMoveImplHelp(std::vector<PieceMove> &mymoves)
         }
     }
 
-    // Calculate weighting for each action type
+    // Calculate weighting for each action type (Gotta make sure denominator not 0)
     double eachCaptureCheck = weightCaptureCheck / numCaptureChecks;
     double eachCapture = weightCapture / numCaptures;
     double eachCheck = weightCheck / numChecks;
@@ -98,6 +90,7 @@ Move Level2::getMoveImplHelp(std::vector<PieceMove> &mymoves)
     // if legal move is a promotion, update promote_to
     if (mymoves.at(randIdx).lm.activity == Activity::Promotion)
     {
+        m.promote_to = mymoves.at(randIdx).lm.promote_to;
     }
 
     // return
@@ -121,7 +114,30 @@ Move Level2::getMoveImpl(const Board &b)
 
         // Intializing from and mylegalmoves
         Position from = positions.at(i);
-        auto mylegalmoves = pieces[i]->getLegalMoves(from, b);
+        auto OrginialLegalMoves = pieces[i]->getLegalMoves(from, b);
+        std::vector<LegalMove> mylegalmoves;
+
+        // for each promotion legal move, make each promote type, into its own legal move
+        for (auto it = OrginialLegalMoves.begin(); it != OrginialLegalMoves.end(); ++it)
+        {
+            // handle activity promotion
+            if ((*it).activity == Activity::Promotion)
+            {
+                std::vector<char> promotions = {'Q', 'N', 'R', 'B'};
+                for (int j = 0; j < 4; ++j)
+                {
+                    LegalMove lm = *it;
+                    lm.promote_to = charToPieceType(promotions.at(j));
+                    mylegalmoves.emplace_back(lm);
+                }
+            }
+
+            // handle activity others
+            else
+            {
+                mylegalmoves.emplace_back(*it);
+            }
+        }
 
         // classify each legal move, and find the number of each action category
         for (auto it = mylegalmoves.begin(); it != mylegalmoves.end(); ++it)
@@ -152,7 +168,7 @@ Move Level2::getMoveImpl(const Board &b)
             }
         }
 
-        // Calculate weighting for each action type
+        // Calculate weighting for each action type (Gotta make sure denominator not 0)
         double eachCaptureCheck = weightCaptureCheck / numCaptureChecks;
         double eachCapture = weightCapture / numCaptures;
         double eachCheck = weightCheck / numChecks;
