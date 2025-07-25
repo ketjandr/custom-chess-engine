@@ -25,6 +25,7 @@ enum class PieceType
 
 enum class Action
 {
+    Nothing,
     Capture,
     Check,
     CaptureCheck,
