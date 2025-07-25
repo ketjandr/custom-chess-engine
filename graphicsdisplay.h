@@ -8,9 +8,9 @@
 
 class GraphicsDisplay : public Observer {
     Xwindow xw;
-    const int cellSize = 50;
-    const int topLeftX = 50;
-    const int topLeftY = 50;
+    const int cellSize = 90;
+    const int topLeftX = 40;
+    const int topLeftY = 40;
 
     void drawPiece(int row, int col, PieceType pieceType, Colour colour);
     void drawBackground(int row, int col);

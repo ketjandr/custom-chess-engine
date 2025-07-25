@@ -57,12 +57,41 @@ Xwindow::~Xwindow() {
 int Xwindow::getWidth() const { return width; }
 int Xwindow::getHeight() const { return height; }
 
-void Xwindow::fillRectangle(int x, int y, int width, int height, int colour) {
-    XSetForeground(d, gc, colours[colour]);
+void Xwindow::fillRectangle(int x, int y, int width, int height, unsigned long pixel) {
+    XSetForeground(d, gc, pixel);
     XFillRectangle(d, w, gc, x, y, width, height);
-    XSetForeground(d, gc, colours[Black]);
+    XSetForeground(d, gc, colours[Black]);  // restore default
 }
 
 void Xwindow::drawString(int x, int y, string msg) {
     XDrawString(d, w, DefaultGC(d, s), x, y, msg.c_str(), msg.length());
+}
+
+int Xwindow::getHexColour(const std::string &hexCode) {
+    XColor xcolour;
+    Colormap cmap = DefaultColormap(d, s);
+
+    std::string full = "#" + hexCode;  // ensure format like "#DEB887"
+    if (!XParseColor(d, cmap, full.c_str(), &xcolour) ||
+        !XAllocColor(d, cmap, &xcolour)) {
+        std::cerr << "Failed to allocate color: " << full << std::endl;
+        return colours[Black];  // fallback
+    }
+    return xcolour.pixel;
+}
+
+void Xwindow::setColour(int colour) {
+    XSetForeground(d, gc, colours[colour]);
+}
+
+void Xwindow::drawBigString(int x, int y, std::string msg) {
+    XFontStruct *font = XLoadQueryFont(d, "-*-helvetica-bold-r-*-*-28-*-*-*-*-*-*-*");
+    if (!font) {
+        std::cerr << "Cannot load font!" << std::endl;
+        return;
+    }
+
+    XSetFont(d, gc, font->fid);
+    XDrawString(d, w, gc, x, y, msg.c_str(), msg.length());
+    XUnloadFont(d, font->fid); // optional cleanup
 }

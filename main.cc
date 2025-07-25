@@ -12,6 +12,10 @@
 using namespace std;
 
 int main() {
+
+    std::cout << "Welcome to Chess!" << std::endl;
+    std::cout << "Initializing board... Please wait." << std::endl;
+    
     string cmd;
 
     Board board;
@@ -19,7 +23,8 @@ int main() {
     board.enableGraphics(); // comment to compile without graphics
 
     Board savedSetup;
-    Colour whoseMove = Colour::White;  // White starts in chess
+    Colour whoStarts = Colour::White; // default: White starts in chess
+    Colour whoseMove = whoStarts;  
     bool hasGameStarted = false;
 
     // Players
@@ -30,8 +35,12 @@ int main() {
     double whiteScore = 0;
     double blackScore = 0;
 
+    
+
     board.resetToStandardSetup(); // Start with a standard chess setup
     savedSetup = board;
+
+    std::cout << "Done!" << std::endl;
 
     while (cin >> cmd) {
         if (cin.fail()) break;
@@ -42,12 +51,13 @@ int main() {
                 continue;
             }
             hasGameStarted = true;
+            std::cout << "Initializing game... Please wait.\n";
 
             string p1Type, p2Type;
             cin >> p1Type >> p2Type;
 
             // Initialize board to default layout
-            whoseMove = Colour::White;
+            whoseMove = whoStarts;
 
             // Create players
             if (p1Type == "human") whitePlayer = make_shared<HumanPlayer>(Colour::White);
@@ -180,7 +190,7 @@ int main() {
                     } else if (subCmd == "=") {
                         string colourStr;
                         cin >> colourStr;
-                        whoseMove = (colourStr == "white") ? Colour::White : Colour::Black;
+                        whoStarts = (colourStr == "white") ? Colour::White : Colour::Black;
                     } else if (subCmd == "standard") {
                         board.resetToStandardSetup();
                         cout << board;

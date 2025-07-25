@@ -118,8 +118,10 @@ Board &Board::operator=(const Board &other)
         for (int j = 0; j < GRID_LENGTH; ++j)
         {
             Piece *p = other.getPiece(Position{i, j});
-            if (!p)
+            if (!p) {
+                cells[i][j].clearPiece();
                 continue;
+            }
 
             std::unique_ptr<Piece> clonedPiece = p->clone();
             Colour c = clonedPiece->getColour();
