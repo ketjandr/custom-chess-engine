@@ -11,8 +11,8 @@ TextDisplay::TextDisplay() {
 
     for (int row = 0; row < 8; ++row) {
         for (int col = 0; col < 8; ++col) {
-            // Light square = ' ', dark square = '▒'
-            theDisplay[row][col] = ((row + col) % 2 == 0) ? ' ' : '▒';
+            // Light square = ' ', dark square = '-'
+            theDisplay[row][col] = ((row + col) % 2 == 0) ? ' ' : '-';
         }
     }
 }
@@ -31,7 +31,7 @@ void TextDisplay::notify(Subject &whoNotified) {
 
     if (!piece) {
         // Empty square, reset to original tile background
-        theDisplay[r][c] = ((r + c) % 2 == 0) ? ' ' : '▒';
+        theDisplay[r][c] = ((r + c) % 2 == 0) ? ' ' : '-';
     } else {
         PieceType type = piece->getType();
         Colour colour = piece->getColour();
