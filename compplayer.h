@@ -12,6 +12,7 @@ protected:
     std::map<int, Piece *> pieces;
     std::vector<Position> positions;
     virtual Move getMoveImpl(const Board &b) = 0;
+    void refreshPieces(const Board &b);
 
 public:
     CompPlayer(Colour colour, const Board &b);

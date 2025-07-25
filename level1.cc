@@ -2,6 +2,7 @@
 #include <cstdlib> // rand
 #include <ctime>
 #include <random>
+#include <iostream>
 
 Level1::Level1(Colour colour, const Board &b) : CompPlayer(colour, b)
 {
@@ -10,9 +11,18 @@ Level1::Level1(Colour colour, const Board &b) : CompPlayer(colour, b)
 
 Move Level1::getMoveImpl(const Board &b)
 {
+    std::cout << "runs" << "\n";
     Move m;
+
+    // if pieces has size 0
+    if (pieces.size() == 0)
+    {
+        return m;
+    }
+
     while (true)
     {
+        std::cout << "runs inside" << "\n";
         // randomly choose which piece
         std::random_device rd;
         std::mt19937 gen(rd());
@@ -33,7 +43,7 @@ Move Level1::getMoveImpl(const Board &b)
 
         // Otherwise, randomly select the legal move to be used
         std::random_device rd2;
-        std::mt19937 gen2(rd());
+        std::mt19937 gen2(rd2());
         std::uniform_int_distribution<> dist2(0, mylegalmoves.size() - 1); // Range: 0 to last legal moves index
         int randMove = dist2(gen2);
 

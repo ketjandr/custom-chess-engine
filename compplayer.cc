@@ -16,15 +16,56 @@ CompPlayer::CompPlayer(Colour colour, const Board &b) : Player{colour}
             {
                 if (b.getPiece({i, j}) == *it)
                 {
-                    positions[idx] = Position{i, j};
+                    positions.emplace_back(Position{i, j});
                 }
             }
+        }
+
+        // update Idx
+        ++idx;
+    }
+}
+
+void CompPlayer::refreshPieces(const Board &b)
+{
+    // clear current pieces and positions
+    pieces.clear();
+    positions.clear();
+
+    // refill those pieces and positions
+    std::vector<Piece *> mypieces = b.getActivePieces(colour);
+    int idx = 0;
+    for (auto it = mypieces.begin(); it != mypieces.end(); ++it)
+    {
+        // look for the cell that piece is located in and update positions
+        bool check = false;
+        for (int i = 0; i < 8; ++i)
+        {
+            for (int j = 0; j < 8; ++j)
+            {
+                if (b.getPiece({i, j}) == *it)
+                {
+                    check = true;
+                    positions.emplace_back(Position{i, j});
+                }
+            }
+        }
+
+        // make sure piece is actually on the board
+        if (check)
+        {
+            // update pieces
+            pieces[idx] = *it;
+
+            // update Idx
+            ++idx;
         }
     }
 }
 
 Move CompPlayer::getMove(const Board &b)
 {
+    refreshPieces(b);
     return getMoveImpl(b);
 }
 
@@ -37,6 +78,11 @@ bool CompPlayer::isUnderAttack(const Position &pos, const Board &b)
         for (int j = 0; j < 8; ++j)
         {
             Piece *currPiece = tempboard.getPiece({i, j});
+            // check if currPiece is nullptr
+            if (!currPiece)
+            {
+                continue;
+            }
 
             // check if friendly piece
             if (currPiece->getColour() == colour)
@@ -116,42 +162,42 @@ void CompPlayer::classifyLegalMove(const Position &from, LegalMove &lm, const Bo
     // Case 2: Capture and Checks
     else if (lm.activity == Activity::Capture && isActionCheck(from, lm, b))
     {
-        lm.action == Action::CaptureCheck;
+        lm.action = Action::CaptureCheck;
     }
 
     // Case 3: Capture and Avoid Capture
     else if (lm.activity == Activity::Capture && isAction_AvoidCapture(from, lm, b))
     {
-        lm.action == Action::AvoidCaptureCapture;
+        lm.action = Action::AvoidCaptureCapture;
     }
 
     // Case 4: Avoid Capture and Check
     else if (isActionCheck(from, lm, b) && isAction_AvoidCapture(from, lm, b))
     {
-        lm.action == Action::AvoidCaptureCheck;
+        lm.action = Action::AvoidCaptureCheck;
     }
 
     // Case 5: Capture ONLY
     else if (lm.activity == Activity::Capture)
     {
-        lm.action == Action::Capture;
+        lm.action = Action::Capture;
     }
 
     // Case 6: Checks ONLY
     else if (isActionCheck(from, lm, b))
     {
-        lm.action == Action::Check;
+        lm.action = Action::Check;
     }
 
     // Case 7: Avoids Capture ONLY
     else if (isAction_AvoidCapture(from, lm, b))
     {
-        lm.action == Action::AvoidCapture;
+        lm.action = Action::AvoidCapture;
     }
 
     // Case 8: Nothing
     else
     {
-        lm.action == Action::Nothing;
+        lm.action = Action::Nothing;
     }
 }

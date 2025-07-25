@@ -78,14 +78,14 @@ Move Level3::getMoveImplHelp(std::vector<PieceMove> &mymoves)
     }
 
     // Calculate weighting for each action type (Gotta make sure denominator not 0)
-    double eachAvoidCapture_Capture_Check = weightAvoidCapture_Capture_Check / numAvoidCapture_Capture_Check;
-    double eachAvoidCapture_Capture = weightAvoidCapture_Capture / numAvoidCapture_Capture;
-    double eachAvoidCapture_Check = weightAvoidCapture_Check / numAvoidCapture_Check;
-    double eachCapture_Check = weightCapture_Check / numCapture_Check;
-    double eachAvoidCapture = weightAvoidCapture / numAvoidCapture;
-    double eachCapture = weightCapture / numCapture;
-    double eachCheck = weightCheck / numCheck;
-    double eachOther = weightOther / numOther;
+    double eachAvoidCapture_Capture_Check = (numAvoidCapture_Capture_Check > 0) ? weightAvoidCapture_Capture_Check / numAvoidCapture_Capture_Check : 0;
+    double eachAvoidCapture_Capture = (numAvoidCapture_Capture > 0) ? weightAvoidCapture_Capture / numAvoidCapture_Capture : 0;
+    double eachAvoidCapture_Check = (numAvoidCapture_Check > 0) ? weightAvoidCapture_Check / numAvoidCapture_Check : 0;
+    double eachCapture_Check = (numCapture_Check > 0) ? weightCapture_Check / numCapture_Check : 0;
+    double eachAvoidCapture = (numAvoidCapture > 0) ? weightAvoidCapture / numAvoidCapture : 0;
+    double eachCapture = (numCapture > 0) ? weightCapture / numCapture : 0;
+    double eachCheck = (numCheck > 0) ? weightCheck / numCheck : 0;
+    double eachOther = (numOther > 0) ? weightOther / numOther : 0;
 
     // set up random generator
     std::random_device rd;
@@ -144,20 +144,27 @@ Move Level3::getMoveImplHelp(std::vector<PieceMove> &mymoves)
         }
     }
 
-    // Create the weighted distribution
-    std::discrete_distribution<> dist(weights.begin(), weights.end());
-    int randIdx = dist(gen);
-
-    // Create a Move
-    Move m{mymoves.at(randIdx).from, mymoves.at(randIdx).lm.to};
-
-    // if legal move is a promotion, update promote_to
-    if (mymoves.at(randIdx).lm.activity == Activity::Promotion)
+    if (mymoves.size() > 0)
     {
-        m.promote_to = mymoves.at(randIdx).lm.promote_to;
+        // Create the weighted distribution
+        std::discrete_distribution<> dist(weights.begin(), weights.end());
+        int randIdx = dist(gen);
+
+        // Create a Move
+        Move m{mymoves.at(randIdx).from, mymoves.at(randIdx).lm.to};
+
+        // if legal move is a promotion, update promote_to
+        if (mymoves.at(randIdx).lm.activity == Activity::Promotion)
+        {
+            m.promote_to = mymoves.at(randIdx).lm.promote_to;
+        }
+
+        // return
+        return m;
     }
 
-    // return
+    // if all goes wrong
+    Move m;
     return m;
 }
 
@@ -261,14 +268,14 @@ Move Level3::getMoveImpl(const Board &b)
         }
 
         // Calculate weighting for each action type (Gotta make sure denominator not 0)
-        double eachAvoidCapture_Capture_Check = weightAvoidCapture_Capture_Check / numAvoidCapture_Capture_Check;
-        double eachAvoidCapture_Capture = weightAvoidCapture_Capture / numAvoidCapture_Capture;
-        double eachAvoidCapture_Check = weightAvoidCapture_Check / numAvoidCapture_Check;
-        double eachCapture_Check = weightCapture_Check / numCapture_Check;
-        double eachAvoidCapture = weightAvoidCapture / numAvoidCapture;
-        double eachCapture = weightCapture / numCapture;
-        double eachCheck = weightCheck / numCheck;
-        double eachOther = weightOther / numOther;
+        double eachAvoidCapture_Capture_Check = (numAvoidCapture_Capture_Check > 0) ? weightAvoidCapture_Capture_Check / numAvoidCapture_Capture_Check : 0;
+        double eachAvoidCapture_Capture = (numAvoidCapture_Capture > 0) ? weightAvoidCapture_Capture / numAvoidCapture_Capture : 0;
+        double eachAvoidCapture_Check = (numAvoidCapture_Check > 0) ? weightAvoidCapture_Check / numAvoidCapture_Check : 0;
+        double eachCapture_Check = (numCapture_Check > 0) ? weightCapture_Check / numCapture_Check : 0;
+        double eachAvoidCapture = (numAvoidCapture > 0) ? weightAvoidCapture / numAvoidCapture : 0;
+        double eachCapture = (numCapture > 0) ? weightCapture / numCapture : 0;
+        double eachCheck = (numCheck > 0) ? weightCheck / numCheck : 0;
+        double eachOther = (numOther > 0) ? weightOther / numOther : 0;
 
         // set up random generator
         std::random_device rd;
@@ -328,8 +335,13 @@ Move Level3::getMoveImpl(const Board &b)
         }
 
         // Create the weighted distribution
-        std::discrete_distribution<> dist(weights.begin(), weights.end());
-        int randIdx = dist(gen);
-        mymoves.emplace_back(from, mylegalmoves.at(randIdx));
+        if (mylegalmoves.size() > 0)
+        {
+            std::discrete_distribution<> dist(weights.begin(), weights.end());
+            int randIdx = dist(gen);
+            mymoves.emplace_back(from, mylegalmoves.at(randIdx));
+        }
     }
+
+    return getMoveImplHelp(mymoves);
 }

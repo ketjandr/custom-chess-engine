@@ -42,10 +42,10 @@ Move Level2::getMoveImplHelp(std::vector<PieceMove> &mymoves)
     }
 
     // Calculate weighting for each action type (Gotta make sure denominator not 0)
-    double eachCaptureCheck = weightCaptureCheck / numCaptureChecks;
-    double eachCapture = weightCapture / numCaptures;
-    double eachCheck = weightCheck / numChecks;
-    double eachOther = weightOther / numOthers;
+    double eachCaptureCheck = (numCaptureChecks > 0) ? weightCaptureCheck / numCaptureChecks : 0;
+    double eachCapture = (numCaptures > 0) ? weightCapture / numCaptures : 0;
+    double eachCheck = (numChecks > 0) ? weightCheck / numChecks : 0;
+    double eachOther = (numOthers > 0) ? weightOther / numOthers : 0;
 
     // randomly generate which piece to pick
     std::random_device rd;
@@ -80,20 +80,27 @@ Move Level2::getMoveImplHelp(std::vector<PieceMove> &mymoves)
         }
     }
 
-    // Create the weighted distribution
-    std::discrete_distribution<> dist(weights.begin(), weights.end());
-    int randIdx = dist(gen);
-
-    // Create a Move
-    Move m{mymoves.at(randIdx).from, mymoves.at(randIdx).lm.to};
-
-    // if legal move is a promotion, update promote_to
-    if (mymoves.at(randIdx).lm.activity == Activity::Promotion)
+    if (mymoves.size() > 0)
     {
-        m.promote_to = mymoves.at(randIdx).lm.promote_to;
+        // Create the weighted distribution
+        std::discrete_distribution<> dist(weights.begin(), weights.end());
+        int randIdx = dist(gen);
+
+        // Create a Move
+        Move m{mymoves.at(randIdx).from, mymoves.at(randIdx).lm.to};
+
+        // if legal move is a promotion, update promote_to
+        if (mymoves.at(randIdx).lm.activity == Activity::Promotion)
+        {
+            m.promote_to = mymoves.at(randIdx).lm.promote_to;
+        }
+
+        // return
+        return m;
     }
 
-    // return
+    // if all goes wrong
+    Move m;
     return m;
 }
 
@@ -169,10 +176,10 @@ Move Level2::getMoveImpl(const Board &b)
         }
 
         // Calculate weighting for each action type (Gotta make sure denominator not 0)
-        double eachCaptureCheck = weightCaptureCheck / numCaptureChecks;
-        double eachCapture = weightCapture / numCaptures;
-        double eachCheck = weightCheck / numChecks;
-        double eachOther = weightOther / numOthers;
+        double eachCaptureCheck = (numCaptureChecks > 0) ? weightCaptureCheck / numCaptureChecks : 0;
+        double eachCapture = (numCaptures > 0) ? weightCapture / numCaptures : 0;
+        double eachCheck = (numChecks > 0) ? weightCheck / numChecks : 0;
+        double eachOther = (numOthers > 0) ? weightOther / numOthers : 0;
 
         // set up random generator
         std::random_device rd;
@@ -208,9 +215,12 @@ Move Level2::getMoveImpl(const Board &b)
         }
 
         // Create the weighted distribution
-        std::discrete_distribution<> dist(weights.begin(), weights.end());
-        int randIdx = dist(gen);
-        mymoves.emplace_back(positions.at(i), mylegalmoves.at(randIdx));
+        if (mylegalmoves.size() > 0)
+        {
+            std::discrete_distribution<> dist(weights.begin(), weights.end());
+            int randIdx = dist(gen);
+            mymoves.emplace_back(from, mylegalmoves.at(randIdx));
+        }
     }
 
     // Find which move in mymoves to pick
